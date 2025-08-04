@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ report_title }}</title>
+    <script>
+      // MathJax 配置，用于渲染数学公式
+      MathJax = {
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          displayMath: [['$$', '$$'], ['\\[', '\\]']]
+        },
+        svg: { fontCache: 'global' }
+      };
+    </script>
+    <script type="text/javascript" id="MathJax-script" async
+      src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+    <style>
+        /* CSS 变量定义，方便统一管理颜色方案 */
+        :root {
+            --primary-color: #3498db;
+            --dark-color: #2c3e50;
+            --border-color: #ecf0f1;
+            --text-color: #34495e;
+            --text-muted: #7f8c8d;
+            --content-bg: #f2f4f6;
+            --body-bg: #f9f9f9;
+            --danger-color: #e74c3c;
+            --success-color: #2ecc71;
+            --header-bar-bg: #34495e;
+        }
+
+        /* 基础页面样式 */
+        body {
+            font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", -apple-system, sans-serif;
+            line-height: 1.8;
+            color: var(--text-color);
+            background-color: var(--body-bg);
+            margin: 0;
+            padding: 25px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* 主内容容器 */
+        .container {
+            max-width: 850px;
+            margin: 20px auto;
+            background: #fff;
+            padding: 30px 50px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        /* 标题样式 */
+        h1 {
+            font-size: 2.2em;
+            text-align: center;
+            color: var(--dark-color);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        h2 {
+            font-size: 1.6em;
+            margin-top: 40px;
+            color: var(--dark-color);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        /* 错题条目卡片样式 */
+        .error-entry {
+            border: 1px solid #dcdcdc;
+            border-radius: 12px;
+            margin-top: 30px;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        /* 错题卡片悬浮效果 */
+        .error-entry:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.12);
+            border-color: var(--primary-color);
+        }
+
+        .error-header {
+            background-color: var(--header-bar-bg);
+            color: #fff;
+            padding: 12px 25px;
+            font-weight: 600;
+            font-size: 1.15em;
+        }
+
+        .error-body {
+            padding: 30px;
+            background-color: #fff;
+        }
+
+        .detail-block {
+            margin-bottom: 25px;
+        }
+
+        .detail-block:last-child {
+            margin-bottom: 0;
+        }
+
+        /* 详情标签样式（如：题号、题目原文等） */
+        .detail-label {
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 10px;
+            font-size: 1.1em;
+            display: flex;
+            align-items: center;
+        }
+
+        /* 详情标签前的图标 */
+        .detail-label::before {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+            background-size: contain;
+            flex-shrink: 0;
+        }
+
+        /* 详情内容区域样式 */
+        .detail-content {
+            background-color: var(--content-bg);
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px 20px;
+            margin-left: 32px;
+            word-wrap: break-word;
+        }
+
+        .detail-content ul {
+            padding-left: 20px;
+            margin: 5px 0;
+            list-style-type: square;
+        }
+
+        .detail-content li {
+            margin-bottom: 10px;
+        }
+
+        /* 不同模块的特定颜色和图标 */
+        .detail-block.student-answer .detail-content { background-color: #fbeae8; border-color: #f1c2be; color: #c0392b; }
+        .detail-block.correct-answer .detail-content { background-color: #eafaf1; border-color: #b8e9c6; color: var(--text-color); }
+        .detail-block.knowledge-points .detail-content { background-color: var(--content-bg); border-color: #e0e0e0; color: var(--text-color); }
+
+        .detail-block.question-number .detail-label::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%237f8c8d'%3E%3Cpath d='M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zM6 20V4h7v5h5v11H6z'/%3E%3C/svg%3E"); }
+        .detail-block.question-text .detail-label::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%233498db'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z'/%3E%3C/svg%3E"); }
+        .detail-block.student-answer .detail-label::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23e74c3c'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.95 13.54L12 10.59 7.05 15.54 5.64 14.12 10.59 9.17 5.64 4.22l1.41-1.41L12 7.76l4.95-4.95 1.41 1.41L13.41 9.17l4.95 4.95-1.41 1.42z'/%3E%3C/svg%3E"); }
+        .detail-block.correct-answer .detail-label::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232ecc71'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z'/%3E%3C/svg%3E"); }
+        .detail-block.knowledge-points .detail-label::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23f1c40f'%3E%3Cpath d='M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58s1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41s-.22-1.05-.59-1.42zM13 20.01L4 11V4h7l9 9-7 7.01z'%3E%3Ccircle cx='6.5' cy='6.5' r='1.5'/%3E%3C/svg%3E"); }
+
+        /* 全局诊断与学习建议部分样式 */
+        .summary {
+            background-color: #e8f4fd;
+            padding: 25px 30px;
+            margin-top: 30px;
+            border-radius: 12px;
+            border: 1px solid #dcdcdc;
+            /* 已移除 transition 和 :hover 效果 */
+        }
+
+        .summary .summary-label {
+            font-weight: bold;
+            color: var(--dark-color);
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .summary ul {
+            list-style-type: disc;
+            padding-left: 25px;
+        }
+
+        .summary li {
+            margin-bottom: 10px;
+        }
+
+        /* 报告页脚 */
+        .report-footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px dashed #bdc3c7;
+            color: var(--text-muted);
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>{{ report_title }}</h1>
+
+        <h2>【一、错题逐一深度剖析】</h2>
+        {% if error_analysis %}
+
+            {% for error in error_analysis %}
+            <div class="error-entry">
+                <div class="error-header">
+                    错题 {{ loop.index }}
+                </div>
+                <div class="error-body">
+                    <div class="detail-block question-number">
+                        <div class="detail-label">题号</div>
+                        <div class="detail-content">{{ error.question_number }}</div>
+                    </div>
+                    <div class="detail-block question-text">
+                        <div class="detail-label">题目原文</div>
+                        <div class="detail-content">{{ error.question_text | replace('\\n', '<br>') | safe }}</div>
+                    </div>
+                    <div class="detail-block student-answer">
+                        <div class="detail-label">学生答案</div>
+                        <div class="detail-content">{{ error.student_answer }}</div>
+                    </div>
+                    <div class="detail-block correct-answer">
+                        <div class="detail-label">正确答案与详细解析</div>
+                        <div class="detail-content">{{ error.correct_answer | replace('\n', '<br>') | safe }}</div>
+                    </div>
+                    <div class="detail-block knowledge-points">
+                        <div class="detail-label">核心知识点</div>
+                        <div class="detail-content">
+                            <ul>
+                            {% for point in error.knowledge_points %}
+                                <li>{{ point }}</li>
+                            {% else %}
+                                <li>暂无知识点分析</li>
+                            {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% endif %}
+
+        {% if overall_summary and overall_summary.weakness_summary %}
+        <h2>【二、全局诊断与学习建议】</h2>
+        <div class="summary">
+            <p>
+                <span class="summary-label">核心问题诊断:</span>
+                {{ overall_summary.weakness_summary }}
+            </p>
+            <div class="summary-label" style="margin-top: 20px;">针对性学习建议:</div>
+            <ul>
+            {% for suggestion in overall_summary.learning_suggestions %}
+                <li>{{ suggestion | safe }}</li>
+            {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <div class="report-footer">
+            <p>--- 报告结束 ---</p>
+        </div>
+
+    </div>
+</body>
+</html>

@@ -52,7 +52,7 @@ export const constantRoutes = [
     hidden: true
   },
   {
-    path: '/welcome', // 这是我们新建的欢迎页
+    path: '/welcome',
     component: () => import('@/views/welcome/index'),
     hidden: true
   },
@@ -76,56 +76,94 @@ export const constantRoutes = [
     component: () => import('@/views/error-page/401'),
     hidden: true
   },
+
+  // --- 我们将所有页面都提升为一级菜单 ---
+
   {
     path: '/',
     component: Layout,
     redirect: '/dashboard',
+    children: [{
+      path: 'dashboard',
+      name: 'Dashboard',
+      component: () => import('@/views/dashboard/index'),
+      meta: { title: '首页', icon: 'dashboard' }
+    }]
+  },
+  {
+    path: '/learning-path',
+    component: Layout,
+    children: [{
+      path: 'index',
+      name: 'LearningPath',
+      component: () => import('@/views/learning-path/index'),
+      meta: { title: '学习路径', icon: 'guide' }
+    }]
+  },
+  {
+    path: '/course-study',
+    component: Layout,
+    children: [{
+      path: 'index',
+      name: 'CourseStudy',
+      component: () => import('@/views/course-study/index'),
+      meta: { title: '课程学习', icon: 'documentation' }
+    }]
+  },
+  {
+    path: '/knowledge-graph',
+    component: Layout,
+    children: [{
+      path: 'index',
+      name: 'KnowledgeGraph',
+      component: () => import('@/views/knowledge-graph/index'),
+      meta: { title: '知识图谱', icon: 'chart' }
+    }]
+  },
+  // 将“学情诊断”放在“错题回顾”前面
+  {
+    path: '/diagnostic',
+    component: Layout,
+    redirect: '/diagnostic/upload',
+    name: 'Diagnostic',
+    meta: { title: '学情诊断', icon: 'bug' },
     children: [
       {
-        path: 'dashboard',
-        component: () => import('@/views/dashboard/index'),
-        name: 'Dashboard',
-        meta: { title: '首页', icon: 'dashboard', affix: true }
-      },
-      {
-        path: 'learning-path', // 这是URL地址的一部分 (/#/learning-path)
-        component: () => import('@/views/learning-path/index'), // 指向我们刚创建的文件
-        name: 'LearningPath',
-        meta: { title: '学习路径', icon: 'guide' } // title是菜单上显示的名字，icon是图标
-      },
-      {
-        path: 'course-study',
-        component: () => import('@/views/course-study/index'),
-        name: 'CourseStudy',
-        meta: { title: '课程学习', icon: 'documentation' }
-      },
-      {
-        path: 'knowledge-graph',
-        component: () => import('@/views/knowledge-graph/index'),
-        name: 'KnowledgeGraph',
-        meta: { title: '知识图谱', icon: 'chart' }
-      },
-      {
-        path: 'diagnostic',
+        path: 'upload',
         component: () => import('@/views/diagnostic/index'),
-        name: 'Diagnostic',
-        meta: { title: '学情诊断', icon: 'bug' }
+        name: 'DiagnosticUpload',
+        meta: { title: '上传与诊断' }
       },
       {
-        path: 'error-review',
-        component: () => import('@/views/error-review/index'),
-        name: 'ErrorReview',
-        meta: { title: '错题回顾', icon: 'form' }
-      },
-      {
-        path: 'profile',
-        component: () => import('@/views/profile/index'),
-        name: 'Profile',
-        meta: { title: '个人中心', icon: 'user' }
+        path: 'report',
+        component: () => import('@/views/diagnostic/components/ReportView'),
+        name: 'DiagnosticReport',
+        meta: { title: '可视化诊断报告' }
       }
     ]
+  },
+  {
+    path: '/error-review',
+    component: Layout,
+    children: [{
+      path: 'index',
+      name: 'ErrorReview',
+      component: () => import('@/views/error-review/index'),
+      meta: { title: '错题回顾', icon: 'form' }
+    }]
+  },
+  {
+    path: '/profile',
+    component: Layout,
+    children: [{
+      path: 'index',
+      name: 'Profile',
+      component: () => import('@/views/profile/index'),
+      meta: { title: '个人中心', icon: 'user' }
+    }]
   }
-  /*
+]
+/*
   {
     path: '/profile',
     component: Layout,
@@ -142,7 +180,6 @@ export const constantRoutes = [
   }
 
    */
-]
 
 /**
  * asyncRoutes
