@@ -17,11 +17,11 @@
               <div class="user-title">{{ userTitle }}</div>
               <div class="user-stats">
                 <span class="stat-item">
-                  <i class="el-icon-trophy"></i>
+                  <i class="el-icon-trophy" />
                   {{ totalAchievements }}个成就
                 </span>
                 <span class="stat-item">
-                  <i class="el-icon-star-on"></i>
+                  <i class="el-icon-star-on" />
                   {{ userExp }} EXP
                 </span>
               </div>
@@ -55,7 +55,7 @@
               <div class="rank-subject">{{ rank.subject }}</div>
               <div class="rank-score">掌握度: {{ rank.mastery }}</div>
               <div class="rank-percentile">
-                <i class="el-icon-trophy-1" :class="getRankIcon(rank.percentile)"></i>
+                <i class="el-icon-trophy-1" :class="getRankIcon(rank.percentile)" />
                 超过全国 {{ rank.percentile }}% 用户
               </div>
               <el-progress
@@ -84,7 +84,7 @@
               <div class="activity-content">
                 <div class="activity-text">{{ activity.content }}</div>
                 <div v-if="activity.reward" class="activity-reward">
-                  <i class="el-icon-coin"></i>
+                  <i class="el-icon-coin" />
                   +{{ activity.reward }} EXP
                 </div>
               </div>
@@ -144,7 +144,7 @@
                     <el-radio-button label="year">本年</el-radio-button>
                   </el-radio-group>
                 </div>
-                <div ref="learningChart" style="height: 300px"></div>
+                <div ref="learningChart" style="height: 300px" />
               </div>
             </el-col>
             <el-col :span="10">
@@ -162,7 +162,7 @@
                       :stroke-width="8"
                     />
                     <div class="goal-reward">
-                      完成奖励: <i class="el-icon-coin"></i>{{ goal.reward }} EXP
+                      完成奖励: <i class="el-icon-coin" />{{ goal.reward }} EXP
                     </div>
                   </div>
                 </div>
@@ -176,9 +176,9 @@
           <div slot="header" class="card-header">
             <span class="header-title">🏅 成就徽章 ({{ unlockedAchievements }}/{{ totalAchievementsCount }})</span>
             <el-select v-model="achievementFilter" size="small" style="width: 120px">
-              <el-option label="全部" value="all"></el-option>
-              <el-option label="已解锁" value="unlocked"></el-option>
-              <el-option label="未解锁" value="locked"></el-option>
+              <el-option label="全部" value="all" />
+              <el-option label="已解锁" value="unlocked" />
+              <el-option label="未解锁" value="locked" />
             </el-select>
           </div>
 
@@ -199,8 +199,8 @@
                     @click="showAchievementDetails(achievement)"
                   >
                     <div class="achievement-icon">
-                      <i :class="achievement.icon"></i>
-                      <div v-if="achievement.unlocked" class="unlock-glow"></div>
+                      <i :class="achievement.icon" />
+                      <div v-if="achievement.unlocked" class="unlock-glow" />
                     </div>
                     <div class="achievement-info">
                       <div class="achievement-name">{{ achievement.name }}</div>
@@ -214,7 +214,7 @@
                         <span class="progress-text">{{ achievement.progress }}/{{ achievement.target }}</span>
                       </div>
                       <div class="achievement-reward">
-                        <i class="el-icon-coin"></i>{{ achievement.reward }} EXP
+                        <i class="el-icon-coin" />{{ achievement.reward }} EXP
                       </div>
                     </div>
                   </div>
@@ -234,13 +234,13 @@
                     }"
                   >
                     <div class="achievement-icon">
-                      <i :class="achievement.icon"></i>
+                      <i :class="achievement.icon" />
                     </div>
                     <div class="achievement-info">
                       <div class="achievement-name">{{ achievement.name }}</div>
                       <div class="achievement-desc">{{ achievement.description }}</div>
                       <div class="achievement-reward">
-                        <i class="el-icon-coin"></i>{{ achievement.reward }} EXP
+                        <i class="el-icon-coin" />{{ achievement.reward }} EXP
                       </div>
                     </div>
                   </div>
@@ -259,13 +259,13 @@
                     }"
                   >
                     <div class="achievement-icon">
-                      <i :class="achievement.icon"></i>
+                      <i :class="achievement.icon" />
                     </div>
                     <div class="achievement-info">
                       <div class="achievement-name">{{ achievement.name }}</div>
                       <div class="achievement-desc">{{ achievement.description }}</div>
                       <div class="achievement-reward">
-                        <i class="el-icon-coin"></i>{{ achievement.reward }} EXP
+                        <i class="el-icon-coin" />{{ achievement.reward }} EXP
                       </div>
                     </div>
                   </div>
@@ -286,7 +286,7 @@
     >
       <div class="achievement-detail-content">
         <div class="detail-icon">
-          <i :class="achievementDetail.icon"></i>
+          <i :class="achievementDetail.icon" />
         </div>
         <div class="detail-info">
           <p class="detail-desc">{{ achievementDetail.description }}</p>
@@ -297,7 +297,7 @@
             </div>
             <div class="stat-row">
               <span>奖励:</span>
-              <span><i class="el-icon-coin"></i>{{ achievementDetail.reward }} EXP</span>
+              <span><i class="el-icon-coin" />{{ achievementDetail.reward }} EXP</span>
             </div>
             <div v-if="achievementDetail.unlockDate" class="stat-row">
               <span>解锁时间:</span>
@@ -608,18 +608,18 @@ export default {
         xAxis: {
           type: 'category',
           data: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
-          axisLine: { lineStyle: { color: '#ddd' } }
+          axisLine: { lineStyle: { color: '#ddd' }}
         },
         yAxis: [
           {
             type: 'value',
             name: '时长(分钟)',
-            axisLine: { lineStyle: { color: '#ddd' } }
+            axisLine: { lineStyle: { color: '#ddd' }}
           },
           {
             type: 'value',
             name: '正确率(%)',
-            axisLine: { lineStyle: { color: '#ddd' } }
+            axisLine: { lineStyle: { color: '#ddd' }}
           }
         ],
         series: [

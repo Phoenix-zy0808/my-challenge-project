@@ -1,0 +1,390 @@
+{
+  "children": [
+    {
+      "name": "考研数学",
+      "children": [
+        {
+          "name": "微积分基础",
+          "content": {
+            "desc": "微积分是数学分析的基础，包括极限、导数、积分等核心概念",
+            "link": ""
+          },
+          "children": [
+            {
+              "name": "极限理论",
+              "children": [
+                {
+                  "name": "数列极限",
+                  "children": [
+                    {
+                      "name": "极限的定义",
+                      "children": [],
+                      "content": {
+                        "desc": "数列极限的精确数学定义和几何意义",
+                        "link": "{\"图文链接\": \"https://example.com/limit-definition\", \"视频链接\": \"https://example.com/limit-video\"}"
+                      }
+                    },
+                    {
+                      "name": "极限的性质",
+                      "children": [],
+                      "content": {
+                        "desc": "极限运算的基本性质和法则",
+                        "link": "{\"图文链接\": \"https://example.com/limit-properties\"}"
+                      }
+                    }
+                  ],
+                  "content": {
+                    "desc": "研究数列收敛性和极限值的计算方法",
+                    "link": ""
+                  }
+                },
+                {
+                  "name": "函数极限",
+                  "children": [
+                    {
+                      "name": "左右极限",
+                      "children": [],
+                      "content": {
+                        "desc": "函数在某点的左极限和右极限概念",
+                        "link": ""
+                      }
+                    },
+                    {
+                      "name": "无穷大与无穷小",
+                      "children": [],
+                      "content": {
+                        "desc": "无穷大和无穷小的定义及其运算规律",
+                        "link": ""
+                      }
+                    }
+                  ],
+                  "content": {
+                    "desc": "函数在某点或无穷远处的极限行为",
+                    "link": ""
+                  }
+                }
+              ],
+              "content": {
+                "desc": "极限是微积分的基础概念，描述函数或数列的趋近行为",
+                "link": ""
+              }
+            },
+            {
+              "name": "导数与微分",
+              "children": [
+                {
+                  "name": "导数的定义",
+                  "children": [
+                    {
+                      "name": "导数的几何意义",
+                      "children": [],
+                      "content": {
+                        "desc": "导数表示函数图像在某点的切线斜率",
+                        "link": ""
+                      }
+                    },
+                    {
+                      "name": "导数的物理意义",
+                      "children": [],
+                      "content": {
+                        "desc": "导数表示变化率，如速度是位移对时间的导数",
+                        "link": ""
+                      }
+                    }
+                  ],
+                  "content": {
+                    "desc": "导数的基本定义和意义",
+                    "link": ""
+                  }
+                },
+                {
+                  "name": "求导法则",
+                  "children": [
+                    {
+                      "name": "基本求导公式",
+                      "children": [],
+                      "content": {
+                        "desc": "常见函数的导数公式",
+                        "link": ""
+                      }
+                    },
+                    {
+                      "name": "复合函数求导",
+                      "children": [],
+                      "content": {
+                        "desc": "链式法则的应用",
+                        "link": ""
+                      }
+                    }
+                  ],
+                  "content": {
+                    "desc": "各种函数的求导方法和技巧",
+                    "link": ""
+                  }
+                }
+              ],
+              "content": {
+                "desc": "导数描述函数的瞬时变化率，是微积分的核心工具",
+                "link": ""
+              }
+            }
+          ]
+        },
+        {
+          "name": "线性代数",
+          "content": {
+            "desc": "线性代数研究向量空间、线性变换和矩阵理论",
+            "link": ""
+          },
+          "children": [
+            {
+              "name": "矩阵理论",
+              "children": [
+                {
+                  "name": "矩阵的基本运算",
+                  "children": [
+                    {
+                      "name": "矩阵加法",
+                      "children": [],
+                      "content": {
+                        "desc": "同型矩阵对应元素相加的运算",
+                        "link": ""
+                      }
+                    },
+                    {
+                      "name": "矩阵乘法",
+                      "children": [],
+                      "content": {
+                        "desc": "矩阵乘法的定义和运算规律",
+                        "link": ""
+                      }
+                    }
+                  ],
+                  "content": {
+                    "desc": "矩阵的基本运算法则",
+                    "link": ""
+                  }
+                },
+                {
+                  "name": "特殊矩阵",
+                  "children": [
+                    {
+                      "name": "单位矩阵",
+                      "children": [],
+                      "content": {
+                        "desc": "主对角线为1，其余元素为0的方阵",
+                        "link": ""
+                      }
+                    },
+                    {
+                      "name": "对称矩阵",
+                      "children": [],
+                      "content": {
+                        "desc": "满足A^T = A的矩阵",
+                        "link": ""
+                      }
+                    }
+                  ],
+                  "content": {
+                    "desc": "具有特殊性质的矩阵类型",
+                    "link": ""
+                  }
+                }
+              ],
+              "content": {
+                "desc": "矩阵是线性代数的基本工具，用于表示线性变换",
+                "link": ""
+              }
+            },
+            {
+              "name": "向量空间",
+              "children": [
+                {
+                  "name": "向量的定义",
+                  "children": [
+                    {
+                      "name": "向量的几何表示",
+                      "children": [],
+                      "content": {
+                        "desc": "向量可以用有向线段表示",
+                        "link": ""
+                      }
+                    },
+                    {
+                      "name": "向量的代数表示",
+                      "children": [],
+                      "content": {
+                        "desc": "向量可以用坐标形式表示",
+                        "link": ""
+                      }
+                    }
+                  ],
+                  "content": {
+                    "desc": "向量的基本概念和表示方法",
+                    "link": ""
+                  }
+                },
+                {
+                  "name": "向量运算",
+                  "children": [
+                    {
+                      "name": "向量加法",
+                      "children": [],
+                      "content": {
+                        "desc": "向量的平行四边形法则",
+                        "link": ""
+                      }
+                    },
+                    {
+                      "name": "数量积",
+                      "children": [],
+                      "content": {
+                        "desc": "向量的点积运算",
+                        "link": ""
+                      }
+                    }
+                  ],
+                  "content": {
+                    "desc": "向量的各种运算方法",
+                    "link": ""
+                  }
+                }
+              ],
+              "content": {
+                "desc": "向量空间是线性代数研究的核心对象",
+                "link": ""
+              }
+            }
+          ]
+        },
+        {
+          "name": "概率统计",
+          "content": {
+            "desc": "概率统计研究随机现象的数学规律",
+            "link": ""
+          },
+          "children": [
+            {
+              "name": "概率论基础",
+              "children": [
+                {
+                  "name": "概率的定义",
+                  "children": [
+                    {
+                      "name": "古典概率",
+                      "children": [],
+                      "content": {
+                        "desc": "等可能事件的概率计算",
+                        "link": ""
+                      }
+                    },
+                    {
+                      "name": "几何概率",
+                      "children": [],
+                      "content": {
+                        "desc": "基于几何测度的概率",
+                        "link": ""
+                      }
+                    }
+                  ],
+                  "content": {
+                    "desc": "概率的各种定义方法",
+                    "link": ""
+                  }
+                },
+                {
+                  "name": "条件概率",
+                  "children": [
+                    {
+                      "name": "乘法公式",
+                      "children": [],
+                      "content": {
+                        "desc": "P(AB) = P(A)P(B|A)的应用",
+                        "link": ""
+                      }
+                    },
+                    {
+                      "name": "贝叶斯公式",
+                      "children": [],
+                      "content": {
+                        "desc": "后验概率的计算公式",
+                        "link": ""
+                      }
+                    }
+                  ],
+                  "content": {
+                    "desc": "在给定条件下的概率计算",
+                    "link": ""
+                  }
+                }
+              ],
+              "content": {
+                "desc": "概率论的基本概念和公式",
+                "link": ""
+              }
+            },
+            {
+              "name": "随机变量",
+              "children": [
+                {
+                  "name": "离散型随机变量",
+                  "children": [
+                    {
+                      "name": "二项分布",
+                      "children": [],
+                      "content": {
+                        "desc": "n次独立试验中成功次数的分布",
+                        "link": ""
+                      }
+                    },
+                    {
+                      "name": "泊松分布",
+                      "children": [],
+                      "content": {
+                        "desc": "稀有事件发生次数的分布",
+                        "link": ""
+                      }
+                    }
+                  ],
+                  "content": {
+                    "desc": "取值为可数个的随机变量",
+                    "link": ""
+                  }
+                },
+                {
+                  "name": "连续型随机变量",
+                  "children": [
+                    {
+                      "name": "正态分布",
+                      "children": [],
+                      "content": {
+                        "desc": "最重要的连续分布，呈钟形曲线",
+                        "link": ""
+                      }
+                    },
+                    {
+                      "name": "指数分布",
+                      "children": [],
+                      "content": {
+                        "desc": "描述事件间隔时间的分布",
+                        "link": ""
+                      }
+                    }
+                  ],
+                  "content": {
+                    "desc": "取值为连续区间的随机变量",
+                    "link": ""
+                  }
+                }
+              ],
+              "content": {
+                "desc": "将随机现象数量化的数学工具",
+                "link": ""
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

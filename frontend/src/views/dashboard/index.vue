@@ -17,9 +17,9 @@
             <div class="study-time-value">{{ todayStudyTime }}小时</div>
             <button
               class="study-control-btn"
-              @click="isStudying ? stopStudying() : startStudying()"
               :class="{ 'studying': isStudying }"
-              >
+              @click="isStudying ? stopStudying() : startStudying()"
+            >
               {{ isStudying ? '停止学习' : '开始学习' }}
             </button>
           </div>
@@ -45,7 +45,7 @@
             @click="triggerAIAnalysis"
           >
             <span v-if="aiAnalyzing" class="ai-loading">
-              <div class="spinner"></div>
+              <div class="spinner" />
               分析中...
             </span>
             <span v-else>开始智能分析</span>
@@ -65,7 +65,7 @@
 
           <div class="path-container">
             <!-- 进度线 -->
-            <div class="progress-line"></div>
+            <div class="progress-line" />
 
             <!-- 学习节点 -->
             <div class="path-nodes">
@@ -93,50 +93,50 @@
             </div>
           </div>
 
-        <!-- 在这里添加新内容 - 就是在第88行上面 -->
-        <!-- 添加学习建议卡片 -->
-        <div class="learning-suggestions">
-          <h3 class="suggestions-title">📖 当前阶段学习建议</h3>
-          <div class="suggestion-cards">
-            <div class="suggestion-card">
-              <span class="suggestion-icon">⏰</span>
-              <div class="suggestion-text">
-                <div class="suggestion-label">建议学习时间</div>
-                <div class="suggestion-value">每日2-3小时</div>
+          <!-- 在这里添加新内容 - 就是在第88行上面 -->
+          <!-- 添加学习建议卡片 -->
+          <div class="learning-suggestions">
+            <h3 class="suggestions-title">📖 当前阶段学习建议</h3>
+            <div class="suggestion-cards">
+              <div class="suggestion-card">
+                <span class="suggestion-icon">⏰</span>
+                <div class="suggestion-text">
+                  <div class="suggestion-label">建议学习时间</div>
+                  <div class="suggestion-value">每日2-3小时</div>
+                </div>
               </div>
-            </div>
-            <div class="suggestion-card">
-              <span class="suggestion-icon">📚</span>
-              <div class="suggestion-text">
-                <div class="suggestion-label">重点知识点</div>
-                <div class="suggestion-value">二重积分计算</div>
+              <div class="suggestion-card">
+                <span class="suggestion-icon">📚</span>
+                <div class="suggestion-text">
+                  <div class="suggestion-label">重点知识点</div>
+                  <div class="suggestion-value">二重积分计算</div>
+                </div>
               </div>
-            </div>
-            <div class="suggestion-card">
-              <span class="suggestion-icon">🎯</span>
-              <div class="suggestion-text">
-                <div class="suggestion-label">练习目标</div>
-                <div class="suggestion-value">掌握率达80%</div>
+              <div class="suggestion-card">
+                <span class="suggestion-icon">🎯</span>
+                <div class="suggestion-text">
+                  <div class="suggestion-label">练习目标</div>
+                  <div class="suggestion-value">掌握率达80%</div>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
           <!-- 学习统计小卡片 - 在学习建议下面添加 -->
-        <div class="quick-stats">
-          <div class="quick-stat-item">
-            <span class="stat-number">{{ learningPath.filter(s => s.status === 'completed').length }}</span>
-            <span class="stat-label">已完成阶段</span>
+          <div class="quick-stats">
+            <div class="quick-stat-item">
+              <span class="stat-number">{{ learningPath.filter(s => s.status === 'completed').length }}</span>
+              <span class="stat-label">已完成阶段</span>
+            </div>
+            <div class="quick-stat-item">
+              <span class="stat-number">{{ Math.round(overallProgress) }}%</span>
+              <span class="stat-label">总体进度</span>
+            </div>
+            <div class="quick-stat-item">
+              <span class="stat-number">65%</span>
+              <span class="stat-label">当前阶段</span>
+            </div>
           </div>
-          <div class="quick-stat-item">
-            <span class="stat-number">{{ Math.round(overallProgress) }}%</span>
-            <span class="stat-label">总体进度</span>
-          </div>
-          <div class="quick-stat-item">
-            <span class="stat-number">65%</span>
-            <span class="stat-label">当前阶段</span>
-          </div>
-        </div>
 
           <!-- 整体进度 -->
           <div class="overall-progress">
@@ -145,7 +145,7 @@
               <span class="progress-value">{{ overallProgress }}%</span>
             </div>
             <div class="progress-bar">
-              <div class="progress-fill" :style="{ width: overallProgress + '%' }"></div>
+              <div class="progress-fill" :style="{ width: overallProgress + '%' }" />
             </div>
           </div>
         </div>
@@ -209,7 +209,7 @@
                     width: ability.score + '%',
                     backgroundColor: ability.color
                   }"
-                ></div>
+                />
               </div>
             </div>
           </div>
@@ -250,7 +250,7 @@
                 <div
                   class="goal-fill"
                   :style="{ width: (weeklyGoal.completed / weeklyGoal.total * 100) + '%' }"
-                ></div>
+                />
               </div>
             </div>
           </div>
@@ -279,28 +279,28 @@
               <div
                 class="modal-progress-fill"
                 :style="{ width: selectedStage.progress + '%' }"
-              ></div>
+              />
             </div>
           </div>
 
           <div class="modal-buttons">
             <button
               v-if="selectedStage && selectedStage.status === 'completed'"
-              @click="resetStage"
               class="modal-btn modal-btn-danger"
+              @click="resetStage"
             >
               重置阶段
             </button>
             <button
               v-else-if="selectedStage && selectedStage.status === 'current'"
-              @click="completeStage"
               class="modal-btn modal-btn-success"
+              @click="completeStage"
             >
               完成阶段
             </button>
             <button
-              @click="closeStageModal"
               class="modal-btn modal-btn-default"
+              @click="closeStageModal"
             >
               关闭
             </button>
@@ -388,19 +388,19 @@ export default {
     setInterval(this.updateTime, 1000)
   },
   methods: {
-      updateStudyTime() {
-    let totalSeconds = this.studyDuration / 1000 // 已累计的学习时长
+    updateStudyTime() {
+      let totalSeconds = this.studyDuration / 1000 // 已累计的学习时长
 
-    // 如果正在学习，加上当前这次的时长
-    if (this.isStudying && this.studyStartTime) {
-      const currentSessionTime = (Date.now() - this.studyStartTime) / 1000
-      totalSeconds += currentSessionTime
-    }
+      // 如果正在学习，加上当前这次的时长
+      if (this.isStudying && this.studyStartTime) {
+        const currentSessionTime = (Date.now() - this.studyStartTime) / 1000
+        totalSeconds += currentSessionTime
+      }
 
-    // 转换为小时并保留一位小数
-    this.todayStudyTime = (totalSeconds / 3600).toFixed(1)
-  },
-     // 开始学习
+      // 转换为小时并保留一位小数
+      this.todayStudyTime = (totalSeconds / 3600).toFixed(1)
+    },
+    // 开始学习
     startStudying() {
       this.isStudying = true
       this.studyStartTime = Date.now()
@@ -430,7 +430,6 @@ export default {
       })
       this.updateStudyTime()
     },
-
 
     triggerAIAnalysis() {
       this.aiAnalyzing = true

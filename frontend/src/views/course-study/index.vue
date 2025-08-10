@@ -4,7 +4,7 @@
     <div class="page-header">
       <div class="header-content">
         <div class="path-info">
-          <i class="el-icon-position path-icon"></i>
+          <i class="el-icon-position path-icon" />
           <div class="path-text">
             <h1>{{ currentPath.title }}</h1>
             <p>{{ currentPath.description }}</p>
@@ -37,8 +37,8 @@
     >
       <div class="stage-header">
         <div class="stage-title-wrapper">
-          <i v-if="stage.unlocked" class="el-icon-check stage-icon unlocked"></i>
-          <i v-else class="el-icon-lock stage-icon locked"></i>
+          <i v-if="stage.unlocked" class="el-icon-check stage-icon unlocked" />
+          <i v-else class="el-icon-lock stage-icon locked" />
           <h2 class="stage-title">{{ stage.title }}</h2>
           <el-tag v-if="!stage.unlocked" type="info" size="small">需完成前置课程</el-tag>
         </div>
@@ -62,10 +62,10 @@
         >
           <!-- 课程状态标识 -->
           <div class="course-status">
-            <i v-if="course.completed" class="el-icon-circle-check status-icon completed"></i>
-            <i v-else-if="course.inProgress" class="el-icon-video-play status-icon in-progress"></i>
-            <i v-else-if="!course.unlocked" class="el-icon-lock status-icon locked"></i>
-            <i v-else class="el-icon-caret-right status-icon available"></i>
+            <i v-if="course.completed" class="el-icon-circle-check status-icon completed" />
+            <i v-else-if="course.inProgress" class="el-icon-video-play status-icon in-progress" />
+            <i v-else-if="!course.unlocked" class="el-icon-lock status-icon locked" />
+            <i v-else class="el-icon-caret-right status-icon available" />
           </div>
 
           <div class="card-header">
@@ -118,8 +118,8 @@
             >
               <span class="lesson-index">{{ lessonIndex + 1 }}</span>
               <span class="lesson-title">{{ lesson.title }}</span>
-              <i v-if="lesson.completed" class="el-icon-check lesson-status"></i>
-              <i v-else-if="lesson.current" class="el-icon-video-play lesson-status current"></i>
+              <i v-if="lesson.completed" class="el-icon-check lesson-status" />
+              <i v-else-if="lesson.current" class="el-icon-video-play lesson-status current" />
             </li>
           </ul>
 
@@ -131,8 +131,8 @@
               <el-link
                 v-if="course.unlocked"
                 type="primary"
-                @click="startTest(course)"
                 :disabled="!course.testAvailable"
+                @click="startTest(course)"
               >
                 {{ course.testAvailable ? '直接测试' : '完成学习后测试' }}
               </el-link>
@@ -317,6 +317,10 @@ export default {
       return this.courseStages.reduce((sum, stage) => sum + stage.courses.length, 0)
     }
   },
+  mounted() {
+    // 根据用户选择的学习路径加载对应课程
+    this.loadCoursesByPath()
+  },
   methods: {
     // 开始课程学习
     startCourse(course) {
@@ -339,7 +343,7 @@ export default {
       // 这里可以根据路由参数或vuex中的路径选择来动态加载课程
       const pathType = this.$route.query.path || 'ai-engineer'
 
-      switch(pathType) {
+      switch (pathType) {
         case 'ai-engineer':
           this.currentPath = {
             title: 'AI工程师学习路径',
@@ -361,10 +365,6 @@ export default {
         // 可以添加更多路径
       }
     }
-  },
-  mounted() {
-    // 根据用户选择的学习路径加载对应课程
-    this.loadCoursesByPath()
   }
 }
 </script>
@@ -376,7 +376,7 @@ export default {
   padding: 20px;
 }
 
-// 页面头部
+/* 页面头部 */
 .page-header {
   background: rgba(255, 255, 255, 0.95);
   border-radius: 16px;
@@ -395,59 +395,57 @@ export default {
 .path-info {
   display: flex;
   align-items: center;
+}
 
-  .path-icon {
-    font-size: 48px;
-    color: #409EFF;
-    margin-right: 20px;
-  }
+.path-icon {
+  font-size: 48px;
+  color: #409EFF;
+  margin-right: 20px;
+}
 
-  .path-text {
-    h1 {
-      margin: 0;
-      font-size: 28px;
-      color: #303133;
-      font-weight: 600;
-    }
+.path-text h1 {
+  margin: 0;
+  font-size: 28px;
+  color: #303133;
+  font-weight: 600;
+}
 
-    p {
-      margin: 8px 0 0 0;
-      color: #606266;
-      font-size: 16px;
-    }
-  }
+.path-text p {
+  margin: 8px 0 0 0;
+  color: #606266;
+  font-size: 16px;
 }
 
 .progress-info {
   display: flex;
   align-items: center;
   gap: 20px;
-
-  .progress-text {
-    display: flex;
-    flex-direction: column;
-
-    .progress-label {
-      font-size: 14px;
-      color: #909399;
-      margin-bottom: 4px;
-    }
-
-    .completed-courses {
-      font-size: 18px;
-      font-weight: 600;
-      color: #303133;
-    }
-  }
 }
 
-// 阶段样式
+.progress-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.progress-label {
+  font-size: 14px;
+  color: #909399;
+  margin-bottom: 4px;
+}
+
+.completed-courses {
+  font-size: 18px;
+  font-weight: 600;
+  color: #303133;
+}
+
+/* 阶段样式 */
 .stage-section {
   margin-bottom: 50px;
+}
 
-  &.stage-locked {
-    opacity: 0.6;
-  }
+.stage-section.stage-locked {
+  opacity: 0.6;
 }
 
 .stage-header {
@@ -464,25 +462,25 @@ export default {
   display: flex;
   align-items: center;
   gap: 12px;
+}
 
-  .stage-icon {
-    font-size: 24px;
+.stage-icon {
+  font-size: 24px;
+}
 
-    &.unlocked {
-      color: #67C23A;
-    }
+.stage-icon.unlocked {
+  color: #67C23A;
+}
 
-    &.locked {
-      color: #C0C4CC;
-    }
-  }
+.stage-icon.locked {
+  color: #C0C4CC;
+}
 
-  .stage-title {
-    margin: 0;
-    font-size: 24px;
-    font-weight: 600;
-    color: #303133;
-  }
+.stage-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  color: #303133;
 }
 
 .stage-progress {
@@ -490,15 +488,15 @@ export default {
   flex-direction: column;
   align-items: flex-end;
   min-width: 200px;
-
-  .stage-progress-text {
-    font-size: 14px;
-    color: #606266;
-    margin-bottom: 8px;
-  }
 }
 
-// 课程卡片
+.stage-progress-text {
+  font-size: 14px;
+  color: #606266;
+  margin-bottom: 8px;
+}
+
+/* 课程卡片 */
 .courses-container {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(480px, 1fr));
@@ -513,133 +511,139 @@ export default {
   backdrop-filter: blur(10px);
   border: 2px solid transparent;
   transition: all 0.3s ease;
+}
 
-  &:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
-  }
+.course-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+}
 
-  &.course-completed {
-    border-color: #67C23A;
-    background: linear-gradient(135deg, rgba(103, 194, 58, 0.1) 0%, rgba(255, 255, 255, 0.95) 100%);
-  }
+.course-card.course-completed {
+  border-color: #67C23A;
+  background: linear-gradient(135deg, rgba(103, 194, 58, 0.1) 0%, rgba(255, 255, 255, 0.95) 100%);
+}
 
-  &.course-locked {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
+.course-card.course-locked {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
 
-  // 课程主题色 - 白色背景 + 彩色边框
-  &.math {
-    background: rgba(255, 255, 255, 0.95);
-    border-left: 5px solid #409EFF;
-    box-shadow: 0 0 0 1px rgba(64, 158, 255, 0.2);
+/* 课程主题色 */
+.course-card.math {
+  background: rgba(255, 255, 255, 0.95);
+  border-left: 5px solid #409EFF;
+  box-shadow: 0 0 0 1px rgba(64, 158, 255, 0.2);
+}
 
-    .course-title {
-      color: #409EFF !important;
-    }
+.course-card.math .course-title {
+  color: #409EFF !important;
+}
 
-    .lesson-index {
-      background: rgba(64, 158, 255, 0.15);
-      color: #409EFF !important;
-    }
-  }
-  &.linear-algebra {
-    background: rgba(255, 255, 255, 0.95);
-    border-left: 5px solid #9333EA;
-    box-shadow: 0 0 0 1px rgba(147, 51, 234, 0.2);
+.course-card.math .lesson-index {
+  background: rgba(64, 158, 255, 0.15);
+  color: #409EFF !important;
+}
 
-    .course-title {
-      color: #9333EA !important;
-    }
+.course-card.linear-algebra {
+  background: rgba(255, 255, 255, 0.95);
+  border-left: 5px solid #9333EA;
+  box-shadow: 0 0 0 1px rgba(147, 51, 234, 0.2);
+}
 
-    .lesson-index {
-      background: rgba(147, 51, 234, 0.15);
-      color: #9333EA !important;
-    }
-  }
-  &.probability {
-    background: rgba(255, 255, 255, 0.95);
-    border-left: 5px solid #F97316;
-    box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.2);
+.course-card.linear-algebra .course-title {
+  color: #9333EA !important;
+}
 
-    .course-title {
-      color: #F97316 !important;
-    }
+.course-card.linear-algebra .lesson-index {
+  background: rgba(147, 51, 234, 0.15);
+  color: #9333EA !important;
+}
 
-    .lesson-index {
-      background: rgba(249, 115, 22, 0.15);
-      color: #F97316 !important;
-    }
-  }
-  &.discrete-math {
-    background: rgba(255, 255, 255, 0.95);
-    border-left: 5px solid #22C55E;
-    box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.2);
+.course-card.probability {
+  background: rgba(255, 255, 255, 0.95);
+  border-left: 5px solid #F97316;
+  box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.2);
+}
 
-    .course-title {
-      color: #22C55E !important;
-    }
+.course-card.probability .course-title {
+  color: #F97316 !important;
+}
 
-    .lesson-index {
-      background: rgba(34, 197, 94, 0.15);
-      color: #22C55E !important;
-    }
-  }
-  &.data-structure {
-    background: rgba(255, 255, 255, 0.95);
-    border-left: 5px solid #EF4444;
-    box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.2);
+.course-card.probability .lesson-index {
+  background: rgba(249, 115, 22, 0.15);
+  color: #F97316 !important;
+}
 
-    .course-title {
-      color: #EF4444 !important;
-    }
+.course-card.discrete-math {
+  background: rgba(255, 255, 255, 0.95);
+  border-left: 5px solid #22C55E;
+  box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.2);
+}
 
-    .lesson-index {
-      background: rgba(239, 68, 68, 0.15);
-      color: #EF4444 !important;
-    }
-  }
-  &.algorithm {
-    background: rgba(255, 255, 255, 0.95);
-    border-left: 5px solid #0EA5E9;
-    box-shadow: 0 0 0 1px rgba(14, 165, 233, 0.2);
+.course-card.discrete-math .course-title {
+  color: #22C55E !important;
+}
 
-    .course-title {
-      color: #0EA5E9 !important;
-    }
+.course-card.discrete-math .lesson-index {
+  background: rgba(34, 197, 94, 0.15);
+  color: #22C55E !important;
+}
 
-    .lesson-index {
-      background: rgba(14, 165, 233, 0.15);
-      color: #0EA5E9 !important;
-    }
-  }
+.course-card.data-structure {
+  background: rgba(255, 255, 255, 0.95);
+  border-left: 5px solid #EF4444;
+  box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.2);
+}
+
+.course-card.data-structure .course-title {
+  color: #EF4444 !important;
+}
+
+.course-card.data-structure .lesson-index {
+  background: rgba(239, 68, 68, 0.15);
+  color: #EF4444 !important;
+}
+
+.course-card.algorithm {
+  background: rgba(255, 255, 255, 0.95);
+  border-left: 5px solid #0EA5E9;
+  box-shadow: 0 0 0 1px rgba(14, 165, 233, 0.2);
+}
+
+.course-card.algorithm .course-title {
+  color: #0EA5E9 !important;
+}
+
+.course-card.algorithm .lesson-index {
+  background: rgba(14, 165, 233, 0.15);
+  color: #0EA5E9 !important;
 }
 
 .course-status {
   position: absolute;
-  top: 15px;
-  right: 15px;
+  top: 25px;
+  right: 25px;
+  z-index: 10;
+}
 
-  .status-icon {
-    font-size: 24px;
+.status-icon {
+  font-size: 28px;
+}
 
-    &.completed {
-      color: #67C23A;
-    }
+.status-icon.completed {
+  color: #67C23A;
+}
 
-    &.in-progress {
-      color: #409EFF;
-    }
+.status-icon.in-progress {
+  color: #409EFF;
+}
 
-    &.locked {
-      color: #C0C4CC;
-    }
+.status-icon.locked {
+  color: #C0C4CC;
+}
 
-    &.available {
-      color: #606266;
-    }
-  }
+.status-icon.available {
+  color: #606266;
 }
 
 .card-header {
@@ -647,29 +651,46 @@ export default {
   justify-content: space-between;
   align-items: flex-start;
   margin-bottom: 20px;
+  padding-right: 50px;
 }
 
 .course-title-section {
   flex: 1;
+}
 
-  .course-title {
-    font-size: 22px;
-    font-weight: 600;
-    color: #303133;
-    display: block;
-    margin-bottom: 8px;
-  }
+.course-title {
+  font-size: 26px;
+  font-weight: 600;
+  color: #303133;
+  display: block;
+  margin-bottom: 8px;
+}
 
-  .course-meta {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+.course-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
 
-    .course-duration {
-      font-size: 14px;
-      color: #909399;
-    }
-  }
+.course-duration {
+  font-size: 14px;
+  color: #909399;
+}
+
+.action-buttons {
+  display: flex;
+  align-items: flex-start;
+  min-width: 120px;
+  justify-content: flex-end;
+}
+
+/* 按钮样式覆盖 */
+.course-card .el-button {
+  font-size: 16px !important;
+  padding: 10px 20px !important;
+  height: 40px !important;
+  min-width: 110px !important;
+  white-space: nowrap !important;
 }
 
 .course-progress {
@@ -677,54 +698,52 @@ export default {
   align-items: center;
   gap: 12px;
   margin-bottom: 20px;
-
-  .progress-bar {
-    flex: 1;
-  }
-
-  .progress-text {
-    font-size: 14px;
-    color: #606266;
-    font-weight: 500;
-  }
 }
 
-// 章节列表
+.progress-bar {
+  flex: 1;
+}
+
+.progress-text {
+  font-size: 14px;
+  color: #606266;
+  font-weight: 500;
+}
+
+/* 章节列表 */
 .lesson-list {
   list-style: none;
   padding: 0;
   margin: 0 0 25px 0;
+}
 
-  li {
-    display: flex;
-    align-items: center;
-    padding: 12px 0;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-    transition: all 0.2s ease;
+.lesson-list li {
+  display: flex;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  transition: all 0.2s ease;
+}
 
-    &:last-child {
-      border-bottom: none;
-    }
+.lesson-list li:last-child {
+  border-bottom: none;
+}
 
-    &.lesson-completed {
-      .lesson-title {
-        text-decoration: line-through;
-        color: #909399;
-      }
-    }
+.lesson-list li.lesson-completed .lesson-title {
+  text-decoration: line-through;
+  color: #909399;
+}
 
-    &.lesson-current {
-      background: rgba(64, 158, 255, 0.05);
-      border-radius: 8px;
-      padding: 12px;
-      margin: 4px 0;
+.lesson-list li.lesson-current {
+  background: rgba(64, 158, 255, 0.05);
+  border-radius: 8px;
+  padding: 12px;
+  margin: 4px 0;
+}
 
-      .lesson-title {
-        color: #409EFF;
-        font-weight: 500;
-      }
-    }
-  }
+.lesson-list li.lesson-current .lesson-title {
+  color: #409EFF;
+  font-weight: 500;
 }
 
 .lesson-index {
@@ -751,10 +770,10 @@ export default {
 .lesson-status {
   font-size: 16px;
   margin-left: 10px;
+}
 
-  &.current {
-    color: #409EFF;
-  }
+.lesson-status.current {
+  color: #409EFF;
 }
 
 .card-footer {
@@ -763,14 +782,14 @@ export default {
   align-items: center;
   padding-top: 20px;
   border-top: 1px solid rgba(0, 0, 0, 0.05);
-
-  .lesson-count {
-    font-size: 14px;
-    color: #909399;
-  }
 }
 
-// 响应式设计
+.lesson-count {
+  font-size: 14px;
+  color: #909399;
+}
+
+/* 响应式设计 */
 @media (max-width: 768px) {
   .courses-container {
     grid-template-columns: 1fr;

@@ -4,14 +4,14 @@
     <div class="page-header">
       <div class="header-content">
         <h1 class="page-title">
-          <i class="el-icon-guide"></i>
+          <i class="el-icon-guide" />
           AI个性化学习路径规划
         </h1>
         <p class="page-subtitle">多智能体协同为您量身定制专属学习计划</p>
       </div>
       <div class="ai-status">
         <div class="ai-indicator" :class="{ 'analyzing': isAnalyzing }">
-          <i class="el-icon-cpu"></i>
+          <i class="el-icon-cpu" />
         </div>
         <span class="ai-text">{{ isAnalyzing ? 'AI分析中...' : 'AI就绪' }}</span>
       </div>
@@ -34,7 +34,7 @@
           @click="selectCareer(career)"
         >
           <div class="career-icon">
-            <i :class="career.icon"></i>
+            <i :class="career.icon" />
           </div>
           <div class="career-info">
             <h3 class="career-title">{{ career.name }}</h3>
@@ -55,13 +55,13 @@
                     :key="n"
                     class="el-icon-star-on"
                     :class="{ 'active': n <= career.difficulty }"
-                  ></i>
+                  />
                 </div>
               </div>
             </div>
           </div>
           <div v-if="selectedCareer === career.id" class="selected-indicator">
-            <i class="el-icon-check"></i>
+            <i class="el-icon-check" />
           </div>
         </div>
       </div>
@@ -89,11 +89,11 @@
             <div class="preference-item">
               <label class="preference-label">学习时间偏好</label>
               <el-select v-model="preferences.timePreference" placeholder="选择时间">
-                <el-option label="早晨 (6:00-9:00)" value="morning"></el-option>
-                <el-option label="上午 (9:00-12:00)" value="forenoon"></el-option>
-                <el-option label="下午 (14:00-17:00)" value="afternoon"></el-option>
-                <el-option label="晚上 (19:00-22:00)" value="evening"></el-option>
-                <el-option label="深夜 (22:00-24:00)" value="night"></el-option>
+                <el-option label="早晨 (6:00-9:00)" value="morning" />
+                <el-option label="上午 (9:00-12:00)" value="forenoon" />
+                <el-option label="下午 (14:00-17:00)" value="afternoon" />
+                <el-option label="晚上 (19:00-22:00)" value="evening" />
+                <el-option label="深夜 (22:00-24:00)" value="night" />
               </el-select>
             </div>
           </el-col>
@@ -101,10 +101,10 @@
             <div class="preference-item">
               <label class="preference-label">学习方式偏好</label>
               <el-select v-model="preferences.learningStyle" placeholder="选择方式">
-                <el-option label="理论学习为主" value="theory"></el-option>
-                <el-option label="实践操作为主" value="practice"></el-option>
-                <el-option label="理论实践并重" value="balanced"></el-option>
-                <el-option label="项目驱动学习" value="project"></el-option>
+                <el-option label="理论学习为主" value="theory" />
+                <el-option label="实践操作为主" value="practice" />
+                <el-option label="理论实践并重" value="balanced" />
+                <el-option label="项目驱动学习" value="project" />
               </el-select>
             </div>
           </el-col>
@@ -112,10 +112,10 @@
             <div class="preference-item">
               <label class="preference-label">每日学习时长</label>
               <el-select v-model="preferences.dailyTime" placeholder="选择时长">
-                <el-option label="1-2小时 (轻松)" value="1-2"></el-option>
-                <el-option label="2-3小时 (适中)" value="2-3"></el-option>
-                <el-option label="3-4小时 (密集)" value="3-4"></el-option>
-                <el-option label="4小时以上 (极限)" value="4+"></el-option>
+                <el-option label="1-2小时 (轻松)" value="1-2" />
+                <el-option label="2-3小时 (适中)" value="2-3" />
+                <el-option label="3-4小时 (密集)" value="3-4" />
+                <el-option label="4小时以上 (极限)" value="4+" />
               </el-select>
             </div>
           </el-col>
@@ -129,42 +129,42 @@
           size="large"
           :loading="isGenerating"
           :disabled="!canGenerate"
-          @click="generateLearningPath"
           class="generate-btn"
+          @click="generateLearningPath"
         >
-          <i class="el-icon-magic-stick"></i>
+          <i class="el-icon-magic-stick" />
           {{ isGenerating ? '多智能体分析中...' : '生成个性化学习路径' }}
         </el-button>
         <p class="generate-tip">
-          <i class="el-icon-info"></i>
+          <i class="el-icon-info" />
           AI将综合您的目标和偏好，调用多个智能体协同分析，生成最适合您的学习路径
         </p>
       </div>
     </div>
 
-<!-- 学习路径展示界面 -->
+    <!-- 学习路径展示界面 -->
     <div v-if="hasSelectedGoal" class="learning-path-section">
       <!-- 路径头部信息 -->
       <div class="path-header">
         <div class="path-info">
           <div class="goal-display">
             <div class="goal-icon">
-              <i :class="selectedCareerInfo.icon"></i>
+              <i :class="selectedCareerInfo.icon" />
             </div>
             <div class="goal-details">
               <h2 class="goal-title">{{ selectedCareerInfo.name || '自定义目标' }}</h2>
               <p class="goal-description">{{ selectedCareerInfo.description || customGoal }}</p>
               <div class="path-meta">
                 <span class="meta-item">
-                  <i class="el-icon-time"></i>
+                  <i class="el-icon-time" />
                   预计{{ selectedCareerInfo.duration || '6-12个月' }}
                 </span>
                 <span class="meta-item">
-                  <i class="el-icon-star-on"></i>
+                  <i class="el-icon-star-on" />
                   {{ getDifficultyText(selectedCareerInfo.difficulty || 3) }}
                 </span>
                 <span class="meta-item">
-                  <i class="el-icon-cpu"></i>
+                  <i class="el-icon-cpu" />
                   AI智能规划
                 </span>
               </div>
@@ -172,11 +172,11 @@
           </div>
           <div class="path-actions">
             <el-button size="small" @click="editGoal">
-              <i class="el-icon-edit"></i>
+              <i class="el-icon-edit" />
               修改目标
             </el-button>
             <el-button type="primary" size="small" @click="regeneratePath">
-              <i class="el-icon-refresh"></i>
+              <i class="el-icon-refresh" />
               重新规划
             </el-button>
           </div>
@@ -230,7 +230,7 @@
             </div>
             <div class="stage-status">
               <div class="status-indicator" :class="getStatusClass(stage)">
-                <i :class="getStatusIcon(stage)"></i>
+                <i :class="getStatusIcon(stage)" />
               </div>
               <span class="status-text">{{ getStatusText(stage) }}</span>
             </div>
@@ -252,11 +252,11 @@
               >
                 <div class="lesson-circle">
                   <div class="lesson-inner">
-                    <i v-if="lesson.completed" class="el-icon-check"></i>
-                    <i v-else-if="lesson.current" class="el-icon-video-play"></i>
-                    <i v-else class="el-icon-lock"></i>
+                    <i v-if="lesson.completed" class="el-icon-check" />
+                    <i v-else-if="lesson.current" class="el-icon-video-play" />
+                    <i v-else class="el-icon-lock" />
                   </div>
-                  <div class="lesson-progress" v-if="lesson.current && lesson.progress">
+                  <div v-if="lesson.current && lesson.progress" class="lesson-progress">
                     <svg class="progress-ring" width="60" height="60">
                       <circle
                         cx="30"
@@ -287,7 +287,7 @@
                     <span class="lesson-type">{{ lesson.type }}</span>
                   </div>
                 </div>
-                <div v-if="lessonIndex < stage.lessons.length - 1" class="lesson-connector"></div>
+                <div v-if="lessonIndex < stage.lessons.length - 1" class="lesson-connector" />
               </div>
             </div>
 
@@ -310,11 +310,11 @@
                 <h4 class="rewards-title">🏆 完成奖励</h4>
                 <div class="rewards-list">
                   <div class="reward-item">
-                    <i class="el-icon-coin"></i>
+                    <i class="el-icon-coin" />
                     <span>{{ stage.expReward }} EXP</span>
                   </div>
                   <div class="reward-item">
-                    <i class="el-icon-medal"></i>
+                    <i class="el-icon-medal" />
                     <span>{{ stage.certificate }}</span>
                   </div>
                 </div>
@@ -328,11 +328,11 @@
       <div class="ai-suggestions">
         <div class="suggestions-header">
           <h3 class="suggestions-title">
-            <i class="el-icon-magic-stick"></i>
+            <i class="el-icon-magic-stick" />
             AI智能建议
           </h3>
           <el-button size="mini" type="text" @click="refreshSuggestions">
-            <i class="el-icon-refresh"></i>
+            <i class="el-icon-refresh" />
             刷新建议
           </el-button>
         </div>
@@ -344,7 +344,7 @@
             :class="suggestion.type"
           >
             <div class="suggestion-icon">
-              <i :class="suggestion.icon"></i>
+              <i :class="suggestion.icon" />
             </div>
             <div class="suggestion-content">
               <h4 class="suggestion-title">{{ suggestion.title }}</h4>
@@ -372,7 +372,7 @@
           <div class="lesson-status-badge" :class="getLessonStatusClass(lessonDetail)">
             {{ getLessonStatusText(lessonDetail) }}
           </div>
-          <div class="lesson-progress-info" v-if="lessonDetail.current">
+          <div v-if="lessonDetail.current" class="lesson-progress-info">
             <span>进度: {{ lessonDetail.progress || 0 }}%</span>
           </div>
         </div>
@@ -396,7 +396,7 @@
             />
           </div>
         </div>
-        <div class="lesson-resources" v-if="lessonDetail.resources">
+        <div v-if="lessonDetail.resources" class="lesson-resources">
           <h4>📚 学习资源</h4>
           <ul>
             <li v-for="resource in lessonDetail.resources" :key="resource">{{ resource }}</li>
@@ -738,7 +738,7 @@ export default {
           skills: ['Python', '线性代数', '微积分', '编程思维'],
           expReward: 150,
           certificate: 'AI基础认证'
-        },
+        }
         // ... 更多阶段
       ]
     },

@@ -30,13 +30,38 @@ module.exports = {
   lintOnSave: process.env.NODE_ENV === 'development',
   productionSourceMap: false,
   devServer: {
-    port: port,
+    port: 9527,
     open: true,
     overlay: {
       warnings: false,
       errors: true
     },
-    before: require('./mock/mock-server.js')
+    //before: require('./mock/mock-server.js'),
+    disableHostCheck: true,
+    proxy: {
+      [process.env.VUE_APP_BASE_API]: {
+        target: 'http://4d147d8a.r30.cpolar.top',
+        changeOrigin: true, // 允许跨域
+        pathRewrite: {
+         ['^' + process.env.VUE_APP_BASE_API]: ''
+        },
+        // 【新增】添加调试日志，帮助排查问题
+        onProxyReq: function(proxyReq, req, res) {
+          console.log('🚀 代理请求:', req.method, req.url, '->', proxyReq.path)
+          console.log('🎯 目标服务器:', 'http://4d147d8a.r30.cpolar.top' + proxyReq.path)
+        },
+        onProxyRes: function(proxyRes, req, res) {
+          console.log('📡 代理响应:', req.url, '状态码:', proxyRes.statusCode)
+          if (proxyRes.statusCode !== 200) {
+            console.log('⚠️  响应异常，状态码:', proxyRes.statusCode)
+          }
+        },
+        onError: function(err, req, res) {
+          console.log('❌ 代理错误:', err.message)
+          console.log('📋 请求URL:', req.url)
+        }
+      }
+    }
   },
   configureWebpack: {
     // provide the app's title in webpack's name field, so that

@@ -1,239 +1,368 @@
 <template>
-  <div class="report-container">
-    <el-page-header content="可视化诊断报告" class="page-header" @back="$emit('back-to-upload')">
-      <template slot="content">
-        <span>可视化诊断报告</span>
-        <el-tag type="success" style="margin-left: 12px;">
-          准确率: {{ reportData.accuracy || 0 }}%
-        </el-tag>
-      </template>
-    </el-page-header>
+  <div class="error-report-container">
+    <!-- 页面头部 -->
+    <div class="report-header">
+      <el-page-header class="page-header-component" @back="goBack">
+        <template slot="content">
+          <div class="header-content">
+            <div class="title-section">
+              <h1>错题分析报告</h1>
+              <div class="meta-info">
+                <el-tag type="success" size="medium">
+                  识别准确率: {{ reportData.accuracy }}%
+                </el-tag>
+                <el-tag type="info" size="medium">
+                  {{ reportData.subject }}
+                </el-tag>
+                <el-tag :type="reportData.paperType === 'corrected' ? 'warning' : 'primary'" size="medium">
+                  {{ reportData.paperType === 'corrected' ? '已批改' : '未批改' }}
+                </el-tag>
+              </div>
+            </div>
+            <div class="action-section">
+              <el-button type="primary" icon="el-icon-download" @click="exportReport">
+                导出报告
+              </el-button>
+            </div>
+          </div>
+        </template>
+      </el-page-header>
+    </div>
 
     <!-- 加载状态 -->
     <div v-if="loading" class="loading-container">
-      <el-skeleton :rows="8" animated />
+      <div class="loading-content">
+        <el-skeleton :rows="6" animated />
+        <div class="loading-text">正在生成详细分析报告...</div>
+      </div>
     </div>
 
-    <!-- 报告内容 -->
-    <div v-else>
-      <!-- 顶部概览区域 -->
-      <el-row :gutter="30" class="top-section">
-        <el-col :span="10">
-          <el-card class="box-card chart-card">
-            <div slot="header" class="clearfix">
-              <span>知识点掌握情况</span>
-              <el-dropdown style="float: right;" @command="handleChartCommand">
-                <el-button type="text" size="small">
-                  <i class="el-icon-more" />
+    <!-- 无错题状态 -->
+    <div v-else-if="!hasErrors" class="no-errors-container">
+      <div class="no-errors-content">
+        <div class="success-icon">
+          <i class="el-icon-circle-check" />
+        </div>
+        <h2>恭喜！没有发现错题</h2>
+        <p class="desc">经过AI深度分析，该试卷图片中未发现任何被标记的错题。</p>
+        <div class="analysis-details">
+          <div class="detail-item">
+            <i class="el-icon-view" />
+            <span>图像识别完整度: 100%</span>
+          </div>
+          <div class="detail-item">
+            <i class="el-icon-cpu" />
+            <span>AI分析准确率: {{ reportData.accuracy }}%</span>
+          </div>
+          <div class="detail-item">
+            <i class="el-icon-time" />
+            <span>分析耗时: {{ reportData.analysisTime }}秒</span>
+          </div>
+        </div>
+        <div class="suggestions">
+          <h3>学习建议</h3>
+          <ul>
+            <li>继续保持良好的学习状态</li>
+            <li>可以尝试更有挑战性的题目</li>
+            <li>定期复习巩固已掌握的知识点</li>
+          </ul>
+        </div>
+        <el-button type="primary" class="upload-btn" @click="uploadAnother">
+          分析其他试卷
+        </el-button>
+      </div>
+    </div>
+
+    <!-- 错题分析内容 -->
+    <div v-else class="report-content">
+      <!-- 概览统计 -->
+      <el-row :gutter="20" class="overview-section">
+        <el-col :span="6">
+          <div class="stats-card error-count">
+            <div class="stats-icon">
+              <i class="el-icon-warning" />
+            </div>
+            <div class="stats-content">
+              <div class="stats-number">{{ reportData.errorCount || 0 }}</div>
+              <div class="stats-label">错题总数</div>
+            </div>
+          </div>
+        </el-col>
+        <el-col :span="6">
+          <div class="stats-card knowledge-points">
+            <div class="stats-icon">
+              <i class="el-icon-collection" />
+            </div>
+            <div class="stats-content">
+              <div class="stats-number">{{ reportData.knowledgePointsCount || 0 }}</div>
+              <div class="stats-label">涉及知识点</div>
+            </div>
+          </div>
+        </el-col>
+        <el-col :span="6">
+          <div class="stats-card difficulty">
+            <div class="stats-icon">
+              <i class="el-icon-star-off" />
+            </div>
+            <div class="stats-content">
+              <div class="stats-number">{{ reportData.avgDifficulty || 0 }}</div>
+              <div class="stats-label">平均难度</div>
+            </div>
+          </div>
+        </el-col>
+        <el-col :span="6">
+          <div class="stats-card accuracy">
+            <div class="stats-icon">
+              <i class="el-icon-success" />
+            </div>
+            <div class="stats-content">
+              <div class="stats-number">{{ reportData.correctRate || 0 }}%</div>
+              <div class="stats-label">正确率</div>
+            </div>
+          </div>
+        </el-col>
+      </el-row>
+
+      <!-- 错题详细分析 -->
+      <div class="errors-section">
+        <div class="section-header">
+          <h2>错题详细分析</h2>
+          <div class="header-actions">
+            <el-radio-group v-model="viewMode" size="small">
+              <el-radio-button label="list">列表视图</el-radio-button>
+              <el-radio-button label="card">卡片视图</el-radio-button>
+            </el-radio-group>
+          </div>
+        </div>
+
+        <!-- 列表视图 -->
+        <div v-if="viewMode === 'list'" class="list-view">
+          <el-table :data="reportData.errors" style="width: 100%" class="errors-table">
+            <el-table-column prop="questionNumber" label="题号" width="80" align="center">
+              <template slot-scope="scope">
+                <el-tag type="danger" size="small">{{ scope.row.questionNumber }}</el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column prop="questionType" label="题型" width="100">
+              <template slot-scope="scope">
+                <el-tag :type="getQuestionTypeTag(scope.row.questionType)" size="small">
+                  {{ scope.row.questionType }}
+                </el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column prop="knowledgePoints" label="知识点" width="150">
+              <template slot-scope="scope">
+                <el-tooltip effect="dark" placement="top">
+                  <div slot="content">
+                    <div v-for="point in scope.row.knowledgePoints" :key="point">{{ point }}</div>
+                  </div>
+                  <el-tag v-for="(point, index) in scope.row.knowledgePoints.slice(0, 2)" :key="index" size="mini">
+                    {{ point }}
+                  </el-tag>
+                  <span v-if="scope.row.knowledgePoints.length > 2">+{{ scope.row.knowledgePoints.length - 2 }}</span>
+                </el-tooltip>
+              </template>
+            </el-table-column>
+            <el-table-column prop="difficulty" label="难度" width="100" align="center">
+              <template slot-scope="scope">
+                <el-rate :value="scope.row.difficulty" disabled show-score text-color="#ff9900" />
+              </template>
+            </el-table-column>
+            <el-table-column prop="errorType" label="错误类型" width="120">
+              <template slot-scope="scope">
+                <el-tag :type="getErrorTypeTag(scope.row.errorType)" size="small">
+                  {{ scope.row.errorType }}
+                </el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column label="操作" width="120" align="center">
+              <template slot-scope="scope">
+                <el-button type="text" size="small" @click="viewErrorDetail(scope.row)">
+                  查看详情
                 </el-button>
-                <el-dropdown-menu slot="dropdown">
-                  <el-dropdown-item command="refresh">刷新图表</el-dropdown-item>
-                  <el-dropdown-item command="export">导出图片</el-dropdown-item>
-                </el-dropdown-menu>
-              </el-dropdown>
-            </div>
-            <div ref="chart" style="width: 100%; height: 320px;" />
-          </el-card>
-        </el-col>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
 
-        <el-col :span="14">
-          <el-card class="box-card summary-card">
-            <div slot="header" class="clearfix">
-              <span>AI智能分析总结</span>
-              <el-tag size="mini" type="info">基于{{ reportData.aiModel }}生成</el-tag>
-            </div>
-            <div class="summary-content">
-              <div class="summary-text">
-                <p v-for="(paragraph, index) in reportData.summary" :key="index">
-                  {{ paragraph }}
-                </p>
-              </div>
-
-              <!-- 关键指标 -->
-              <div class="key-metrics">
-                <div class="metric-item">
-                  <div class="metric-value">{{ reportData.overallScore || 0 }}</div>
-                  <div class="metric-label">综合得分</div>
-                </div>
-                <div class="metric-item">
-                  <div class="metric-value">{{ reportData.masteredCount || 0 }}</div>
-                  <div class="metric-label">掌握知识点</div>
-                </div>
-                <div class="metric-item">
-                  <div class="metric-value">{{ reportData.weakCount || 0 }}</div>
-                  <div class="metric-label">薄弱知识点</div>
-                </div>
-              </div>
-            </div>
-          </el-card>
-        </el-col>
-      </el-row>
-
-      <!-- 学习路径推荐 -->
-      <el-row :gutter="30" class="middle-section">
-        <el-col :span="24">
-          <el-card class="box-card">
-            <div slot="header" class="clearfix">
-              <span>个性化学习路径</span>
-              <el-tag size="mini" type="success">匹配度: {{ reportData.pathMatchRate || 0 }}%</el-tag>
-            </div>
-            <div class="learning-path">
-              <div class="path-timeline">
-                <div
-                  v-for="(step, index) in reportData.learningPath"
-                  :key="index"
-                  class="path-step"
-                  :class="{ 'completed': step.status === 'completed', 'current': step.status === 'current' }"
-                >
-                  <div class="step-number">{{ index + 1 }}</div>
-                  <div class="step-content">
-                    <h4>{{ step.title }}</h4>
-                    <p>{{ step.description }}</p>
-                    <div class="step-meta">
-                      <el-tag size="mini" :type="getStepType(step.difficulty)">
-                        {{ step.difficulty }}
-                      </el-tag>
-                      <span class="duration">预计{{ step.duration }}</span>
-                    </div>
-                  </div>
-                  <div class="step-actions">
-                    <el-button size="mini" type="primary" plain @click="startLearning(step)">
-                      开始学习
-                    </el-button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </el-card>
-        </el-col>
-      </el-row>
-
-      <!-- 针对性练习建议 -->
-      <div class="bottom-section">
-        <h2 class="section-title">针对性练习建议</h2>
-        <el-row :gutter="30">
-          <el-col
-            v-for="(category, index) in reportData.practiceCategories"
-            :key="index"
-            :span="8"
-          >
-            <el-card :class="['knowledge-card', category.type]">
-              <div class="card-title">
-                <i :class="category.icon" class="icon" />
-                {{ category.title }}
-              </div>
-              <div class="card-subtitle">{{ category.knowledgePoints.join('、') }}</div>
-              <div class="card-content">
-                <p><strong>学习建议:</strong></p>
-                <ol>
-                  <li v-for="(suggestion, idx) in category.suggestions" :key="idx">
-                    {{ suggestion }}
-                  </li>
-                </ol>
-
-                <!-- 推荐资源 -->
-                <div class="recommended-resources">
-                  <h5>推荐资源:</h5>
-                  <div class="resource-tags">
-                    <el-tag
-                      v-for="resource in category.resources"
-                      :key="resource.id"
-                      size="mini"
-                      type="info"
-                      style="cursor: pointer; margin: 2px;"
-                      @click="openResource(resource)"
-                    >
-                      {{ resource.name }}
+        <!-- 卡片视图 -->
+        <div v-else class="card-view">
+          <el-row :gutter="20">
+            <el-col v-for="(error, index) in reportData.errors" :key="index" :span="12">
+              <div class="error-card">
+                <div class="error-header">
+                  <div class="question-info">
+                    <span class="question-number">第{{ error.questionNumber }}题</span>
+                    <el-tag :type="getQuestionTypeTag(error.questionType)" size="small">
+                      {{ error.questionType }}
                     </el-tag>
                   </div>
+                  <div class="difficulty-rating">
+                    <el-rate :value="error.difficulty" disabled />
+                  </div>
+                </div>
+
+                <div class="error-content">
+                  <div class="knowledge-points">
+                    <span class="label">知识点：</span>
+                    <el-tag v-for="point in error.knowledgePoints" :key="point" size="mini" class="point-tag">
+                      {{ point }}
+                    </el-tag>
+                  </div>
+
+                  <div class="error-analysis">
+                    <span class="label">错误分析：</span>
+                    <p class="analysis-text">{{ error.analysis }}</p>
+                  </div>
+
+                  <div class="correct-approach">
+                    <span class="label">正确思路：</span>
+                    <p class="approach-text">{{ error.correctApproach }}</p>
+                  </div>
+                </div>
+
+                <div class="error-footer">
+                  <el-tag :type="getErrorTypeTag(error.errorType)" size="small">
+                    {{ error.errorType }}
+                  </el-tag>
+                  <el-button type="text" size="small" @click="viewErrorDetail(error)">
+                    详细解析 <i class="el-icon-arrow-right" />
+                  </el-button>
                 </div>
               </div>
-              <el-button
-                class="card-button"
-                :type="category.buttonType"
-                plain
-                @click="startPractice(category)"
-              >
-                去练习
-              </el-button>
-            </el-card>
+            </el-col>
+          </el-row>
+        </div>
+      </div>
+
+      <!-- 知识点分析 -->
+      <div class="knowledge-analysis-section">
+        <div class="section-header">
+          <h2>知识点掌握分析</h2>
+        </div>
+        <el-row :gutter="20">
+          <el-col :span="16">
+            <div class="knowledge-chart">
+              <div ref="knowledgeChart" style="height: 400px;" />
+            </div>
+          </el-col>
+          <el-col :span="8">
+            <div class="knowledge-summary">
+              <h3>薄弱知识点</h3>
+              <div class="weak-points">
+                <div
+                  v-for="point in reportData.weakKnowledgePoints"
+                  :key="point.name"
+                  class="weak-point-item"
+                >
+                  <div class="point-info">
+                    <span class="point-name">{{ point.name }}</span>
+                    <span class="error-count">{{ point.errorCount }}个错误</span>
+                  </div>
+                  <div class="point-bar">
+                    <div class="bar-fill" :style="{ width: point.errorRate + '%' }" />
+                  </div>
+                </div>
+              </div>
+
+              <h3 class="mastered-title">掌握良好</h3>
+              <div class="mastered-points">
+                <el-tag
+                  v-for="point in reportData.masteredKnowledgePoints"
+                  :key="point"
+                  type="success"
+                  size="small"
+                  class="mastered-tag"
+                >
+                  {{ point }}
+                </el-tag>
+              </div>
+            </div>
           </el-col>
         </el-row>
       </div>
 
-      <!-- 多智能体分析结果 -->
-      <el-row :gutter="30" class="agent-section">
-        <el-col :span="24">
-          <el-card class="box-card">
-            <div slot="header" class="clearfix">
-              <span>多智能体协同分析</span>
-              <el-button type="text" size="small" @click="showAgentDetails">
-                查看详细过程 <i class="el-icon-arrow-right" />
+      <!-- AI学习建议 -->
+      <div class="recommendations-section">
+        <div class="section-header">
+          <h2>AI个性化学习建议</h2>
+          <el-tag type="info" size="mini">基于多智能体协同分析</el-tag>
+        </div>
+        <el-row :gutter="20">
+          <el-col v-for="(recommendation, index) in reportData.recommendations" :key="index" :span="8">
+            <div class="recommendation-card">
+              <div class="rec-icon">
+                <i :class="recommendation.icon" />
+              </div>
+              <h3>{{ recommendation.title }}</h3>
+              <p>{{ recommendation.description }}</p>
+              <ul class="rec-actions">
+                <li v-for="action in recommendation.actions" :key="action">{{ action }}</li>
+              </ul>
+              <el-button type="primary" plain size="small" @click="implementRecommendation(recommendation)">
+                开始实施
               </el-button>
             </div>
-            <div class="agent-analysis">
-              <el-row :gutter="20">
-                <el-col
-                  v-for="agent in reportData.agentAnalysis"
-                  :key="agent.id"
-                  :span="6"
-                >
-                  <div class="agent-card">
-                    <div class="agent-avatar">
-                      <i :class="agent.icon" />
-                    </div>
-                    <h4>{{ agent.name }}</h4>
-                    <p>{{ agent.conclusion }}</p>
-                    <div class="confidence">
-                      置信度: {{ agent.confidence }}%
-                    </div>
-                  </div>
-                </el-col>
-              </el-row>
-            </div>
-          </el-card>
-        </el-col>
-      </el-row>
-
-      <!-- 操作按钮区域 -->
-      <div class="action-section">
-        <el-button type="primary" @click="generateLearningPlan">
-          生成学习计划
-        </el-button>
-        <el-button type="success" @click="exportReport">
-          导出报告
-        </el-button>
-        <el-button type="info" plain @click="saveFeedback">
-          提交反馈
-        </el-button>
-        <el-button plain @click="retakeDiagnostic">
-          重新诊断
-        </el-button>
+          </el-col>
+        </el-row>
       </div>
     </div>
 
-    <!-- 反馈对话框 -->
+    <!-- 错题详情对话框 -->
     <el-dialog
-      title="诊断反馈"
-      :visible.sync="feedbackVisible"
-      width="500px"
+      title="错题详细解析"
+      :visible.sync="detailDialogVisible"
+      width="800px"
+      class="error-detail-dialog"
     >
-      <el-form :model="feedbackForm" label-width="100px">
-        <el-form-item label="满意度">
-          <el-rate v-model="feedbackForm.rating" show-text />
-        </el-form-item>
-        <el-form-item label="意见建议">
-          <el-input
-            v-model="feedbackForm.comment"
-            type="textarea"
-            :rows="4"
-            placeholder="请输入您的意见建议"
-          />
-        </el-form-item>
-      </el-form>
-      <div slot="footer" class="dialog-footer">
-        <el-button @click="feedbackVisible = false">取 消</el-button>
-        <el-button type="primary" @click="submitFeedback">确 定</el-button>
+      <div v-if="currentError" class="error-detail-content">
+        <div class="question-header">
+          <h3>第{{ currentError.questionNumber }}题 - {{ currentError.questionType }}</h3>
+          <div class="question-meta">
+            <el-rate :value="currentError.difficulty" disabled />
+            <el-tag :type="getErrorTypeTag(currentError.errorType)">{{ currentError.errorType }}</el-tag>
+          </div>
+        </div>
+
+        <div v-if="currentError.questionImage" class="question-image">
+          <img :src="currentError.questionImage" alt="题目图片">
+        </div>
+
+        <div class="analysis-sections">
+          <div class="section">
+            <h4><i class="el-icon-warning" /> 错误分析</h4>
+            <p>{{ currentError.detailedAnalysis }}</p>
+          </div>
+
+          <div class="section">
+            <h4><i class="el-icon-check" /> 正确解法</h4>
+            <div class="solution-steps">
+              <div v-for="(step, index) in currentError.solutionSteps" :key="index" class="step">
+                <span class="step-number">{{ index + 1 }}</span>
+                <span class="step-content">{{ step }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="section">
+            <h4><i class="el-icon-star-on" /> 关键知识点</h4>
+            <div class="knowledge-details">
+              <el-tag v-for="point in currentError.knowledgePoints" :key="point" class="knowledge-tag">
+                {{ point }}
+              </el-tag>
+            </div>
+          </div>
+
+          <div class="section">
+            <h4><i class="el-icon-question" /> 类似题目练习</h4>
+            <div class="similar-questions">
+              <p>为加强对此知识点的理解，建议练习以下类型题目：</p>
+              <ul>
+                <li v-for="question in currentError.similarQuestions" :key="question">{{ question }}</li>
+              </ul>
+            </div>
+          </div>
+        </div>
       </div>
     </el-dialog>
   </div>
@@ -243,91 +372,107 @@
 import * as echarts from 'echarts'
 
 export default {
+  name: 'ErrorAnalysisReport',
   props: {
-    // 将 diagnosisResult 改名为 reportData，更清晰
     reportData: {
       type: Object,
-      default: () => null
+      default: () => ({})
     }
   },
   data() {
     return {
-      chart: null,
-      feedbackVisible: false,
-      feedbackForm: {
-        rating: 5,
-        comment: ''
-      }
+      loading: false,
+      viewMode: 'card', // list or card
+      detailDialogVisible: false,
+      currentError: null,
+      knowledgeChart: null
     }
   },
-  watch: {
-    // 监听父组件传来的数据变化，当数据加载完成后再初始化图表
-    reportData(newData) {
-      if (newData && Object.keys(newData).length > 0) {
-        this.$nextTick(() => {
-          this.initChart()
-        })
-      }
+  computed: {
+    hasErrors() {
+      return this.reportData.errors && this.reportData.errors.length > 0
+    }
+  },
+  mounted() {
+    if (this.hasErrors) {
+      this.$nextTick(() => {
+        this.initKnowledgeChart()
+      })
     }
   },
   beforeDestroy() {
-    if (this.chart) {
-      this.chart.dispose()
+    if (this.knowledgeChart) {
+      this.knowledgeChart.dispose()
     }
   },
   methods: {
-    async loadReportData() {
-      if (!this.sessionId) {
-        this.$message.error('会话ID不存在')
-        return
-      }
-
-      this.loading = true
-      try {
-        const response = await diagnosticApi.getDiagnosticReport(this.sessionId)
-        // 合并传入的数据和API返回的数据
-        Object.assign(this.reportData, response.data)
-
-        // 初始化图表
-        this.$nextTick(() => {
-          this.initChart()
-        })
-      } catch (error) {
-        this.$message.error('加载报告数据失败')
-        console.error('Load report error:', error)
-      } finally {
-        this.loading = false
-      }
+    goBack() {
+      this.$emit('back-to-upload')
     },
 
-    initChart() {
-      if (!this.$refs.chart) return
+    getQuestionTypeTag(type) {
+      const typeMap = {
+        '选择题': 'primary',
+        '填空题': 'success',
+        '计算题': 'warning',
+        '证明题': 'danger',
+        '应用题': 'info'
+      }
+      return typeMap[type] || 'info'
+    },
 
-      this.chart = echarts.init(this.$refs.chart)
+    getErrorTypeTag(type) {
+      const typeMap = {
+        '计算错误': 'danger',
+        '概念错误': 'warning',
+        '方法错误': 'info',
+        '粗心错误': 'success'
+      }
+      return typeMap[type] || 'info'
+    },
+
+    viewErrorDetail(error) {
+      this.currentError = error
+      this.detailDialogVisible = true
+    },
+
+    initKnowledgeChart() {
+      if (!this.$refs.knowledgeChart) return
+
+      this.knowledgeChart = echarts.init(this.$refs.knowledgeChart)
 
       const option = {
+        title: {
+          text: '知识点错误分布',
+          left: 'center',
+          textStyle: {
+            fontSize: 16,
+            fontWeight: 'normal'
+          }
+        },
         tooltip: {
           trigger: 'item',
-          formatter: '{a} <br/>{b}: {c} ({d}%)'
+          formatter: '{a} <br/>{b}: {c}个错误 ({d}%)'
         },
         legend: {
-          top: '5%',
-          left: 'center',
-          itemWidth: 15,
-          itemHeight: 15
+          bottom: '5%',
+          left: 'center'
         },
         series: [
           {
-            name: '知识点掌握情况',
+            name: '知识点错误',
             type: 'pie',
-            radius: ['50%', '80%'],
+            radius: ['40%', '70%'],
             avoidLabelOverlap: false,
             itemStyle: {
-              borderRadius: 8,
+              borderRadius: 6,
               borderColor: '#fff',
               borderWidth: 2
             },
-            label: { show: false, position: 'center' },
+            label: {
+              show: false,
+              position: 'center'
+            },
             emphasis: {
               label: {
                 show: true,
@@ -335,493 +480,620 @@ export default {
                 fontWeight: 'bold'
               }
             },
-            labelLine: { show: false },
-            color: ['#5cb87a', '#f56c6c', '#e6a23c', '#409eff', '#909399'],
+            labelLine: {
+              show: false
+            },
             data: this.formatChartData()
           }
         ]
       }
 
-      this.chart.setOption(option)
+      this.knowledgeChart.setOption(option)
 
-      // 监听窗口大小变化
+      // 响应式
       window.addEventListener('resize', () => {
-        this.chart && this.chart.resize()
+        this.knowledgeChart && this.knowledgeChart.resize()
       })
     },
 
     formatChartData() {
-      if (!this.reportData.knowledgePoints) {
+      if (!this.reportData.knowledgePointErrors) {
         return [
-          { value: 25, name: '掌握良好' },
-          { value: 30, name: '基本掌握' },
-          { value: 20, name: '待提升' },
-          { value: 15, name: '薄弱' },
-          { value: 10, name: '未掌握' }
+          { value: 3, name: '函数与极限' },
+          { value: 2, name: '导数与微分' },
+          { value: 4, name: '积分' },
+          { value: 1, name: '级数' }
         ]
       }
 
-      return this.reportData.knowledgePoints.map(point => ({
-        value: point.score,
+      return this.reportData.knowledgePointErrors.map(point => ({
+        value: point.errorCount,
         name: point.name
       }))
     },
 
-    getStepType(difficulty) {
-      const typeMap = {
-        '简单': 'success',
-        '中等': 'warning',
-        '困难': 'danger'
-      }
-      return typeMap[difficulty] || 'info'
+    implementRecommendation(recommendation) {
+      this.$message.success(`开始实施：${recommendation.title}`)
+      // 这里可以跳转到相关的学习资源或练习页面
     },
 
-    handleChartCommand(command) {
-      switch (command) {
-        case 'refresh':
-          this.initChart()
-          break
-        case 'export':
-          this.exportChartImage()
-          break
-      }
-    },
-
-    exportChartImage() {
-      if (this.chart) {
-        const url = this.chart.getDataURL({
-          type: 'png',
-          pixelRatio: 2,
-          backgroundColor: '#fff'
-        })
-
-        const link = document.createElement('a')
-        link.download = '知识点掌握情况.png'
-        link.href = url
-        link.click()
-      }
-    },
-
-    startLearning(step) {
-      this.$message.success(`开始学习: ${step.title}`)
-      // 这里可以跳转到具体的学习页面
-      this.$router.push({
-        name: 'CourseStudy',
-        params: {
-          stepId: step.id,
-          sessionId: this.sessionId
-        }
-      })
-    },
-
-    startPractice(category) {
-      this.$message.success(`开始练习: ${category.title}`)
-      // 跳转到练习页面
-      this.$router.push({
-        name: 'Practice',
-        params: {
-          category: category.type,
-          knowledgePoints: category.knowledgePoints,
-          sessionId: this.sessionId
-        }
-      })
-    },
-
-    openResource(resource) {
-      if (resource.url) {
-        window.open(resource.url, '_blank')
-      } else {
-        this.$message.info('资源链接暂未配置')
-      }
-    },
-
-    showAgentDetails() {
-      this.$router.push({
-        name: 'MultiAgentAnalysis',
-        params: { sessionId: this.sessionId }
-      })
-    },
-
-    async generateLearningPlan() {
-      try {
-        this.$message.info('正在生成个性化学习计划...')
-        const response = await diagnosticApi.getLearningPath(this.sessionId)
-
-        this.$router.push({
-          name: 'LearningPath',
-          params: {
-            sessionId: this.sessionId,
-            planData: response.data
-          }
-        })
-      } catch (error) {
-        this.$message.error('生成学习计划失败')
-      }
+    uploadAnother() {
+      this.$emit('back-to-upload')
     },
 
     async exportReport() {
       try {
-        this.$message.info('正在导出报告...')
-        const response = await diagnosticApi.exportReport(this.sessionId, 'pdf')
-
-        // 创建下载链接
-        const blob = new Blob([response], { type: 'application/pdf' })
-        const url = window.URL.createObjectURL(blob)
-        const link = document.createElement('a')
-        link.href = url
-        link.download = `诊断报告_${new Date().getTime()}.pdf`
-        link.click()
-        window.URL.revokeObjectURL(url)
-
-        this.$message.success('报告导出成功')
+        this.$message.info('正在生成报告...')
+        // 调用导出API
+        // const response = await diagnosticApi.exportErrorReport(this.reportData.sessionId)
+        // 模拟导出
+        setTimeout(() => {
+          this.$message.success('报告导出成功')
+        }, 2000)
       } catch (error) {
-        this.$message.error('导出报告失败')
+        this.$message.error('导出失败，请重试')
       }
-    },
-
-    saveFeedback() {
-      this.feedbackVisible = true
-    },
-
-    async submitFeedback() {
-      try {
-        await diagnosticApi.saveFeedback(this.sessionId, this.feedbackForm)
-        this.$message.success('反馈提交成功，感谢您的建议！')
-        this.feedbackVisible = false
-      } catch (error) {
-        this.$message.error('提交反馈失败')
-      }
-    },
-
-    retakeDiagnostic() {
-      this.$confirm('重新诊断将清空当前结果，是否继续？', '提示', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }).then(() => {
-        this.$emit('back-to-upload')
-      })
     }
   }
 }
 </script>
 
 <style lang="scss" scoped>
-.report-container {
-  animation: fadeIn 0.5s ease-in-out;
+.error-report-container {
   min-height: 100vh;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
   padding-bottom: 40px;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+.report-header {
+  background: white;
+  padding: 20px 30px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+
+  .page-header-component {
+    border: none;
+  }
+
+  .header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+
+    .title-section {
+      h1 {
+        font-size: 24px;
+        color: #2c3e50;
+        margin: 0 0 12px 0;
+      }
+
+      .meta-info {
+        display: flex;
+        gap: 12px;
+      }
+    }
+  }
 }
 
 .loading-container {
   padding: 40px;
-}
-
-.page-header {
-  margin-bottom: 25px;
+  max-width: 800px;
+  margin: 40px auto;
   background: white;
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
-}
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
 
-.box-card {
-  border-radius: 12px;
-  height: 100%;
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
-  transition: all 0.3s;
-
-  &:hover {
-    box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.15);
+  .loading-text {
+    text-align: center;
+    color: #606266;
+    margin-top: 20px;
   }
 }
 
-.top-section, .middle-section {
+.no-errors-container {
+  max-width: 600px;
+  margin: 40px auto;
+  padding: 40px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  text-align: center;
+
+  .success-icon {
+    i {
+      font-size: 80px;
+      color: #67c23a;
+    }
+  }
+
+  h2 {
+    color: #2c3e50;
+    margin: 20px 0 12px 0;
+  }
+
+  .desc {
+    color: #606266;
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 30px;
+  }
+
+  .analysis-details {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-bottom: 30px;
+
+    .detail-item {
+      display: flex;
+      align-items: center;
+      color: #606266;
+
+      i {
+        margin-right: 8px;
+        color: #409eff;
+      }
+    }
+  }
+
+  .suggestions {
+    text-align: left;
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 30px;
+
+    h3 {
+      color: #2c3e50;
+      margin: 0 0 15px 0;
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 20px;
+
+      li {
+        color: #606266;
+        margin-bottom: 8px;
+        line-height: 1.5;
+      }
+    }
+  }
+
+  .upload-btn {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border: none;
+    padding: 12px 30px;
+    font-size: 16px;
+  }
+}
+
+.report-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 30px;
+}
+
+.overview-section {
   margin-bottom: 30px;
-}
 
-.summary-card {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-
-  .summary-content {
+  .stats-card {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
     display: flex;
-    flex-direction: column;
-    height: 100%;
-  }
+    align-items: center;
+    transition: transform 0.3s;
 
-  .summary-text {
-    font-size: 15px;
-    line-height: 1.8;
-    margin-bottom: 20px;
-    flex-grow: 1;
-  }
+    &:hover {
+      transform: translateY(-2px);
+    }
 
-  .key-metrics {
-    display: flex;
-    justify-content: space-around;
-    padding-top: 20px;
-    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    .stats-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 20px;
 
-    .metric-item {
-      text-align: center;
-
-      .metric-value {
+      i {
         font-size: 24px;
+        color: white;
+      }
+    }
+
+    .stats-content {
+      .stats-number {
+        font-size: 28px;
         font-weight: bold;
-        color: #fff;
+        color: #2c3e50;
+        line-height: 1;
       }
 
-      .metric-label {
-        font-size: 12px;
-        color: rgba(255, 255, 255, 0.8);
-        margin-top: 5px;
+      .stats-label {
+        color: #909399;
+        font-size: 14px;
+        margin-top: 4px;
       }
+    }
+
+    &.error-count .stats-icon {
+      background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+    }
+
+    &.knowledge-points .stats-icon {
+      background: linear-gradient(135deg, #4ecdc4, #44a08d);
+    }
+
+    &.difficulty .stats-icon {
+      background: linear-gradient(135deg, #feca57, #ff9ff3);
+    }
+
+    &.accuracy .stats-icon {
+      background: linear-gradient(135deg, #48dbfb, #0abde3);
     }
   }
 }
 
-.learning-path {
-  .path-timeline {
+.errors-section, .knowledge-analysis-section, .recommendations-section {
+  background: white;
+  border-radius: 16px;
+  padding: 30px;
+  margin-bottom: 30px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+
+  .section-header {
     display: flex;
-    flex-direction: column;
-    gap: 20px;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #f5f7fa;
 
-    .path-step {
+    h2 {
+      color: #2c3e50;
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+    }
+  }
+}
+
+.errors-table {
+  .el-table th {
+    background-color: #fafbfc;
+    color: #606266;
+    font-weight: 600;
+  }
+}
+
+.card-view {
+  .error-card {
+    background: #fafbfc;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid #e4e7ed;
+    transition: all 0.3s;
+
+    &:hover {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      border-color: #409eff;
+    }
+
+    .error-header {
       display: flex;
-      align-items: flex-start;
-      padding: 20px;
-      border: 2px solid #e4e7ed;
-      border-radius: 12px;
-      transition: all 0.3s;
-      position: relative;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
 
-      &.current {
-        border-color: #409eff;
-        background-color: #ecf5ff;
-      }
-
-      &.completed {
-        border-color: #67c23a;
-        background-color: #f0f9ff;
-      }
-
-      .step-number {
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        background-color: #e4e7ed;
+      .question-info {
         display: flex;
         align-items: center;
-        justify-content: center;
-        font-weight: bold;
-        margin-right: 20px;
-        flex-shrink: 0;
+        gap: 12px;
+
+        .question-number {
+          font-weight: 600;
+          color: #2c3e50;
+        }
+      }
+    }
+
+    .error-content {
+      .label {
+        font-weight: 600;
+        color: #606266;
+        margin-right: 8px;
       }
 
-      .step-content {
-        flex-grow: 1;
+      .knowledge-points {
+        margin-bottom: 12px;
 
-        h4 {
-          margin: 0 0 8px 0;
-          color: #303133;
+        .point-tag {
+          margin-right: 6px;
         }
+      }
+
+      .error-analysis, .correct-approach {
+        margin-bottom: 12px;
 
         p {
-          margin: 0 0 12px 0;
+          margin: 4px 0 0 0;
           color: #606266;
           line-height: 1.6;
         }
+      }
 
-        .step-meta {
+      .analysis-text {
+        color: #f56c6c;
+      }
+
+      .approach-text {
+        color: #67c23a;
+      }
+    }
+
+    .error-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 16px;
+      border-top: 1px solid #e4e7ed;
+    }
+  }
+}
+
+.knowledge-analysis-section {
+  .knowledge-summary {
+    h3 {
+      color: #2c3e50;
+      font-size: 16px;
+      margin: 0 0 16px 0;
+
+      &.mastered-title {
+        margin-top: 30px;
+      }
+    }
+
+    .weak-points {
+      .weak-point-item {
+        margin-bottom: 16px;
+
+        .point-info {
           display: flex;
-          align-items: center;
-          gap: 12px;
+          justify-content: space-between;
+          margin-bottom: 6px;
 
-          .duration {
-            color: #909399;
-            font-size: 14px;
+          .point-name {
+            font-weight: 500;
+            color: #2c3e50;
+          }
+
+          .error-count {
+            color: #f56c6c;
+            font-size: 12px;
+          }
+        }
+
+        .point-bar {
+          height: 6px;
+          background: #f5f7fa;
+          border-radius: 3px;
+          overflow: hidden;
+
+          .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b6b, #ee5a52);
+            transition: width 0.3s;
           }
         }
       }
-
-      .step-actions {
-        flex-shrink: 0;
-      }
-
-      &.current .step-number {
-        background-color: #409eff;
-        color: white;
-      }
-
-      &.completed .step-number {
-        background-color: #67c23a;
-        color: white;
-      }
-    }
-  }
-}
-
-.section-title {
-  font-size: 22px;
-  font-weight: 500;
-  margin-bottom: 20px;
-  color: #303133;
-}
-
-.knowledge-card {
-  border-radius: 12px;
-  position: relative;
-  padding-bottom: 60px;
-  min-height: 280px;
-  transition: transform 0.3s;
-
-  &:hover {
-    transform: translateY(-5px);
-  }
-
-  &.blue {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-  }
-  &.green {
-    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-    color: white;
-  }
-  &.pink {
-    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-    color: white;
-  }
-}
-
-.card-title {
-  font-size: 16px;
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  margin-bottom: 10px;
-
-  .icon {
-    margin-right: 8px;
-    font-size: 18px;
-  }
-}
-
-.card-subtitle {
-  font-size: 24px;
-  font-weight: bold;
-  margin: 15px 0;
-}
-
-.card-content {
-  font-size: 14px;
-  line-height: 1.6;
-  margin-bottom: 20px;
-
-  ol {
-    padding-left: 20px;
-    margin-bottom: 15px;
-  }
-
-  .recommended-resources {
-    h5 {
-      margin: 10px 0 8px 0;
-      font-size: 14px;
     }
 
-    .resource-tags {
+    .mastered-points {
       display: flex;
       flex-wrap: wrap;
-      gap: 4px;
+      gap: 8px;
+
+      .mastered-tag {
+        margin: 0;
+      }
     }
   }
 }
 
-.card-button {
-  position: absolute;
-  bottom: 20px;
-  right: 20px;
-  background-color: rgba(255, 255, 255, 0.2) !important;
-  border-color: rgba(255, 255, 255, 0.5) !important;
-  color: white !important;
+.recommendations-section {
+  .recommendation-card {
+    background: #fafbfc;
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    border: 1px solid #e4e7ed;
+    transition: all 0.3s;
+    height: 100%;
 
-  &:hover {
-    background-color: rgba(255, 255, 255, 0.3) !important;
+    &:hover {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      border-color: #409eff;
+    }
+
+    .rec-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+
+      i {
+        font-size: 24px;
+        color: white;
+      }
+    }
+
+    h3 {
+      color: #2c3e50;
+      margin: 0 0 12px 0;
+      font-size: 16px;
+    }
+
+    p {
+      color: #606266;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .rec-actions {
+      text-align: left;
+      margin: 16px 0 20px 0;
+      padding-left: 20px;
+
+      li {
+        color: #606266;
+        margin-bottom: 6px;
+        font-size: 14px;
+      }
+    }
   }
 }
 
-.agent-section {
-  margin: 30px 0;
+.error-detail-dialog {
+  .error-detail-content {
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid #f5f7fa;
 
-  .agent-analysis {
-    .agent-card {
-      text-align: center;
-      padding: 20px;
-      border: 1px solid #e4e7ed;
-      border-radius: 8px;
-      transition: all 0.3s;
-
-      &:hover {
-        border-color: #409eff;
-        box-shadow: 0 2px 12px 0 rgba(64, 158, 255, 0.1);
+      h3 {
+        color: #2c3e50;
+        margin: 0;
       }
 
-      .agent-avatar {
-        width: 60px;
-        height: 60px;
-        border-radius: 50%;
-        background-color: #409eff;
+      .question-meta {
         display: flex;
         align-items: center;
-        justify-content: center;
-        margin: 0 auto 15px;
+        gap: 12px;
+      }
+    }
 
-        i {
-          font-size: 24px;
-          color: white;
+    .question-image {
+      text-align: center;
+      margin-bottom: 24px;
+
+      img {
+        max-width: 100%;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+    }
+
+    .analysis-sections {
+      .section {
+        margin-bottom: 24px;
+
+        h4 {
+          color: #2c3e50;
+          margin: 0 0 12px 0;
+          display: flex;
+          align-items: center;
+
+          i {
+            margin-right: 8px;
+            font-size: 16px;
+          }
         }
-      }
 
-      h4 {
-        margin: 0 0 10px 0;
-        color: #303133;
-      }
+        p {
+          color: #606266;
+          line-height: 1.6;
+          margin: 0;
+        }
 
-      p {
-        color: #606266;
-        font-size: 14px;
-        line-height: 1.5;
-        margin-bottom: 10px;
-      }
+        .solution-steps {
+          .step {
+            display: flex;
+            margin-bottom: 12px;
 
-      .confidence {
-        color: #67c23a;
-        font-weight: bold;
-        font-size: 14px;
+            .step-number {
+              width: 24px;
+              height: 24px;
+              border-radius: 50%;
+              background: #409eff;
+              color: white;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              font-size: 12px;
+              margin-right: 12px;
+              flex-shrink: 0;
+            }
+
+            .step-content {
+              color: #606266;
+              line-height: 1.6;
+            }
+          }
+        }
+
+        .knowledge-details {
+          .knowledge-tag {
+            margin-right: 8px;
+            margin-bottom: 8px;
+          }
+        }
+
+        .similar-questions {
+          p {
+            margin-bottom: 12px;
+          }
+
+          ul {
+            margin: 0;
+            padding-left: 20px;
+
+            li {
+              color: #606266;
+              margin-bottom: 8px;
+            }
+          }
+        }
       }
     }
   }
 }
 
-.action-section {
-  margin-top: 40px;
-  text-align: center;
-  padding: 30px;
-  background: white;
-  border-radius: 12px;
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
-
-  .el-button {
-    margin: 0 10px;
+// 响应式设计
+@media (max-width: 768px) {
+  .report-content {
+    padding: 20px;
   }
-}
 
-.dialog-footer {
-  text-align: right;
+  .overview-section {
+    .el-col {
+      margin-bottom: 16px;
+    }
+  }
+
+  .header-content {
+    flex-direction: column;
+    gap: 16px;
+
+    .title-section, .action-section {
+      width: 100%;
+      text-align: center;
+    }
+  }
+
+  .card-view .el-col {
+    span: 24;
+  }
 }
 </style>
